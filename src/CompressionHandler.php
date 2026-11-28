@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Compression handler (last modified: 2026.11.27).
+ * This file: Compression handler (last modified: 2026.11.28).
  */
 
 namespace phpMussel\Core;
@@ -52,6 +52,13 @@ class CompressionHandler
      * @var string The data to be worked upon.
      */
     public $Data = '';
+
+    /**
+     * @var bool Set to true when decompressing had to stop at a limit (the size
+     *      limit, or the limit on layers of compression), meaning that the data
+     *      isn't everything there was to scan.
+     */
+    public $Truncated = false;
 
     /**
      * Constructor.
@@ -120,6 +127,9 @@ class CompressionHandler
             return 2;
         }
         $Try = \lzf_decompress($Length < \strlen($this->Data) ? \substr($this->Data, 0, $Length) : $this->Data);
+        if ($Length < \strlen($this->Data)) {
+            $this->Truncated = true;
+        }
 
         /** Success. */
         if ($Try !== false && \is_string($Try)) {
@@ -163,6 +173,9 @@ class CompressionHandler
                 continue;
             }
             break;
+        }
+        if ($Layer >= self::MAX_LAYERS) {
+            $this->Truncated = true;
         }
 
         /** We're done guessing, so we'll restore the previous error handler. */
@@ -211,6 +224,8 @@ class CompressionHandler
         });
         $Out = '';
         $Finished = false;
+        $Cut = false;
+        $Ended = false;
         $Start = 0;
         $Len = \strlen($this->Data);
 
@@ -222,7 +237,11 @@ class CompressionHandler
                 if ($Piece === false) {
                     break;
                 }
-                $Out .= \strlen($Out) + \strlen($Piece) > $Max ? \substr($Piece, 0, $Max - \strlen($Out)) : $Piece;
+                if (\strlen($Out) + \strlen($Piece) > $Max) {
+                    $Piece = \substr($Piece, 0, $Max - \strlen($Out));
+                    $Cut = true;
+                }
+                $Out .= $Piece;
                 if (\inflate_get_status($Context) === \ZLIB_STREAM_END) {
                     $Ended = true;
                     break;
@@ -243,6 +262,9 @@ class CompressionHandler
         \restore_error_handler();
         if (!$Finished && $Out === '') {
             return 2;
+        }
+        if (\strlen($Out) >= $Max && ($Cut || !$Ended || \substr($this->Data, $Start, 2) === "\x1F\x8B")) {
+            $this->Truncated = true;
         }
         $this->Data = $Out;
         return 0;
@@ -286,7 +308,14 @@ class CompressionHandler
                 if ($Piece === '') {
                     break;
                 }
-                $Out .= \strlen($Out) + \strlen($Piece) > $Max ? \substr($Piece, 0, $Max - \strlen($Out)) : $Piece;
+                if (\strlen($Out) + \strlen($Piece) > $Max) {
+                    $Piece = \substr($Piece, 0, $Max - \strlen($Out));
+                    $this->Truncated = true;
+                }
+                $Out .= $Piece;
+            }
+            if (\strlen($Out) >= $Max && !$this->Truncated && \is_string($peek = \bzread($Handle, 1)) && $peek !== '') {
+                $this->Truncated = true;
             }
             \bzclose($Handle);
         } else {

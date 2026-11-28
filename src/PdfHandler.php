@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Pdf handler (last modified: 2026.11.27).
+ * This file: Pdf handler (last modified: 2026.11.28).
  */
 
 namespace phpMussel\Core;
@@ -344,6 +344,9 @@ class PdfHandler extends ArchiveHandler
             $this->retain($Record);
             $Pos = \max($P, $Match[0][1] + 1);
         }
+        if ($Scanned > self::MAX_OBJECTS && $Pos < $Len) {
+            $this->Truncated = true;
+        }
     }
 
     /**
@@ -358,12 +361,14 @@ class PdfHandler extends ArchiveHandler
     private function retain(array $Record): void
     {
         if (
-            \count($this->Records) >= $this->MaxRecords || (
-                $Record['Start'] < 0 &&
-                $Record['Value'][0] !== 's' &&
-                !$this->isRelevant($Record['Value'], 0)
-            )
+            $Record['Start'] < 0 &&
+            $Record['Value'][0] !== 's' &&
+            !$this->isRelevant($Record['Value'], 0)
         ) {
+            return;
+        }
+        if (\count($this->Records) >= $this->MaxRecords) {
+            $this->Truncated = true;
             return;
         }
         $this->Records[] = $Record;
@@ -553,6 +558,9 @@ class PdfHandler extends ArchiveHandler
     private function walk(string &$D, $Value, int $Depth, array &$Used): void
     {
         if (!\is_array($Value) || $Depth > self::MAX_DEPTH || \count($this->Entries) >= self::MAX_ENTRIES) {
+            if (\is_array($Value) && !empty($Value[0])) {
+                $this->Truncated = true;
+            }
             return;
         }
         if ($Value[0] === 'a') {
@@ -643,7 +651,11 @@ class PdfHandler extends ArchiveHandler
      */
     private function addEntry(string $Name, string $Data, int $CompressedSize, string $Hash = ''): void
     {
-        if ($Data === '' || \count($this->Entries) >= self::MAX_ENTRIES) {
+        if ($Data === '') {
+            return;
+        }
+        if (\count($this->Entries) >= self::MAX_ENTRIES) {
+            $this->Truncated = true;
             return;
         }
 
@@ -1038,6 +1050,7 @@ class PdfHandler extends ArchiveHandler
             $Params = isset($Parameters[$I]) && \is_array($Parameters[$I]) && $Parameters[$I][0] === 'd' ? $Parameters[$I][1] : [];
             $Max = \min($this->MaxStreamSize, $this->Budget);
             if ($Max < 1) {
+                $this->Truncated = true;
                 break;
             }
             if ($Filter === 'FlateDecode' || $Filter === 'Fl') {
@@ -1122,6 +1135,9 @@ class PdfHandler extends ArchiveHandler
                 }
                 $Out .= $Piece;
                 if (\strlen($Out) >= $Max) {
+                    if (\strlen($Out) > $Max || \inflate_get_status($Context) !== \ZLIB_STREAM_END) {
+                        $this->Truncated = true;
+                    }
                     $Out = \substr($Out, 0, $Max);
                     break 2;
                 }
@@ -1223,6 +1239,9 @@ class PdfHandler extends ArchiveHandler
                 $Out .= \str_repeat($In[$I++], 257 - $L);
             }
         }
+        if (\strlen($Out) > $Max || (\strlen($Out) >= $Max && $I < $Len && \ord($In[$I]) !== 128)) {
+            $this->Truncated = true;
+        }
         return \substr($Out, 0, $Max);
     }
 
@@ -1279,6 +1298,9 @@ class PdfHandler extends ArchiveHandler
             $Out .= $Entry;
             $OutLen += \strlen($Entry);
             if ($OutLen >= $Max) {
+                if ($OutLen > $Max || $Offset < $Len) {
+                    $this->Truncated = true;
+                }
                 return \substr($Out, 0, $Max);
             }
             if ($Previous !== null && $Next < 4096) {

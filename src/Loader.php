@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The loader (last modified: 2026.11.26).
+ * This file: The loader (last modified: 2026.11.28).
  */
 
 namespace phpMussel\Core;
@@ -134,6 +134,17 @@ class Loader
      * @var array Contains scan results as integers.
      */
     public $ScanResultsIntegers = [];
+
+    /**
+     * @var array Contains the reasons why a scan target (or something inside it)
+     *      could only be scanned partially, if that happened (keyed by the item's
+     *      reference, with a list of reasons as the value). Reasons are
+     *      "scannable_threshold" (the data exceeded the scannable threshold),
+     *      "decompression_limit" (decompressing was stopped at a limit), and
+     *      "archive_limit" (a limit was reached while reading an archive or
+     *      document). Empty when everything that was scanned was scanned fully.
+     */
+    public $ScanResultsPartial = [];
 
     /**
      * @var string Contains scan results formatted for use by CLI and elsewhere.

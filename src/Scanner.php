@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.11.27).
+ * This file: The scanner (last modified: 2026.11.28).
  */
 
 namespace phpMussel\Core;
@@ -229,11 +229,13 @@ class Scanner
         /** Reset at each new scan call (but leave $HashReference alone). */
         $this->Loader->ScanResultsText = [];
         $this->Loader->ScanResultsIntegers = [];
+        $this->Loader->ScanResultsPartial = [];
         $this->Loader->ScanResultsFormatted = '';
         $this->Loader->PEData = '';
         $this->Loader->InstanceCache['ObjectsScanned'] = 0;
         $this->Loader->InstanceCache['DetectionsCount'] = 0;
         $this->Loader->InstanceCache['ScanErrors'] = 0;
+        $this->Loader->InstanceCache['PartialScans'] = 0;
 
         /** Start time is used for logging. */
         $this->Loader->InstanceCache['StartTime'] = \time() + ($this->Loader->Configuration['core']['time_offset'] * 60);
@@ -302,6 +304,38 @@ class Scanner
             $this->Loader->InstanceCache['EndTime2822'],
             \sprintf($this->Loader->L10N->getString('grammar_fullstop'), $this->Loader->L10N->getString('response.Finished'))
         );
+    }
+
+    /**
+     * Records that something could only be scanned partially (because content
+     * was cut off at a limit), so that front-ends and logs can tell the
+     * difference between "nothing found" and "nothing found, but not everything
+     * could be checked". Doesn't change the scan results themselves.
+     *
+     * @param string $ItemRef The reference to the item (as used for the scan results).
+     * @param string $Reason Why ("scannable_threshold", "decompression_limit" or "archive_limit").
+     * @return void
+     */
+    private function markPartial(string $ItemRef, string $Reason): void
+    {
+        if (!isset($this->Loader->ScanResultsPartial[$ItemRef])) {
+            $this->Loader->ScanResultsPartial[$ItemRef] = [];
+            $this->Loader->InstanceCache['PartialScans'] = ($this->Loader->InstanceCache['PartialScans'] ?? 0) + 1;
+        }
+        if (!\in_array($Reason, $this->Loader->ScanResultsPartial[$ItemRef], true)) {
+            $this->Loader->ScanResultsPartial[$ItemRef][] = $Reason;
+        }
+    }
+
+    /**
+     * Whether the last scan was only partial (something couldn't be scanned in
+     * full because content was cut off at a limit).
+     *
+     * @return bool
+     */
+    public function wasPartial(): bool
+    {
+        return !empty($this->Loader->ScanResultsPartial);
     }
 
     /**
@@ -1075,6 +1109,7 @@ class Scanner
             \strlen($In) > $ScannableThreshold
         ) {
             $In = \substr($In, 0, $ScannableThreshold);
+            $this->markPartial($OriginalFilenameClean, 'scannable_threshold');
         }
 
         /** Generate CRC for the file to be scanned. */
@@ -1130,6 +1165,11 @@ class Scanner
                  * needed by the archive handler.
                  */
                 $In = $CompressionObject->Data;
+            }
+
+            /** Note whether decompressing was cut short. */
+            if ($CompressionObject->Truncated) {
+                $this->markPartial($OriginalFilenameClean, 'decompression_limit');
             }
 
             /** Cleanup. */
@@ -1389,6 +1429,7 @@ class Scanner
             $StringLength = $ScannableThreshold;
             $str = \substr($str, 0, $StringLength);
             $str_cut = 1;
+            $this->markPartial($OriginalFilename, 'scannable_threshold');
         } else {
             $str_cut = 0;
         }
@@ -3256,6 +3297,11 @@ class Scanner
             }
         }
 
+        /** Note whether the archive's contents were cut short. */
+        if (isset($ArchiveObject) && \is_object($ArchiveObject) && !empty($ArchiveObject->Truncated)) {
+            $this->markPartial($ItemRef, 'archive_limit');
+        }
+
         /** Unset order is important for temporary files to be able to be deleted properly. */
         unset($ArchiveObject, $Pointer, $PointerObject);
     }
@@ -4017,6 +4063,11 @@ class Scanner
                  * needed by the archive handler.
                  */
                 $Data = $CompressionObject->Data;
+            }
+
+            /** Note whether decompressing was cut short. */
+            if ($CompressionObject->Truncated) {
+                $this->markPartial($ItemRef, 'decompression_limit');
             }
 
             /** Cleanup. */

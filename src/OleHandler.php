@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: OLE handler (last modified: 2026.11.27).
+ * This file: OLE handler (last modified: 2026.11.28).
  */
 
 namespace phpMussel\Core;
@@ -237,6 +237,7 @@ class OleHandler extends ArchiveHandler
             return true;
         }
         if (\count($this->Entries) >= self::MAX_ENTRIES || $this->Total + $Len > $this->MaxTotalSize) {
+            $this->Truncated = true;
             return false;
         }
         $this->Total += $Len;
@@ -452,6 +453,9 @@ class OleHandler extends ArchiveHandler
     {
         $E = $this->Directory[$Index];
         $Size = \min($E['Size'], $this->MaxEntrySize);
+        if ($E['Size'] > $this->MaxEntrySize) {
+            $this->Truncated = true;
+        }
         if ($E['Size'] < $this->MiniCutoff) {
             return $this->readChain($E['Start'], $this->MiniFat, $this->MiniSectorSize, $this->MiniStream, 0, $Size);
         }
@@ -463,9 +467,10 @@ class OleHandler extends ArchiveHandler
      *
      * @param string $In The compressed data (including the leading signature byte).
      * @param int $Max The maximum number of bytes to return.
+     * @param bool $Truncated Set to true when the result was cut off at the maximum.
      * @return string The decompressed data (as much as could be recovered).
      */
-    public static function decompressVba(string $In, int $Max = self::DEFAULT_MAX_ENTRY_SIZE): string
+    public static function decompressVba(string $In, int $Max = self::DEFAULT_MAX_ENTRY_SIZE, bool &$Truncated = false): string
     {
         $Len = \strlen($In);
         if ($Len < 1 || $In[0] !== "\x01") {
@@ -512,6 +517,9 @@ class OleHandler extends ArchiveHandler
                 }
             }
         }
+        if (\strlen($Out) > $Max || (\strlen($Out) >= $Max && $I + 2 <= $Len)) {
+            $Truncated = true;
+        }
         return \strlen($Out) > $Max ? \substr($Out, 0, $Max) : $Out;
     }
 
@@ -524,7 +532,7 @@ class OleHandler extends ArchiveHandler
      */
     private function extractVba(int $Storage, array $Members): bool
     {
-        $Dir = self::decompressVba($this->streamData($Members['dir']), $this->MaxEntrySize);
+        $Dir = self::decompressVba($this->streamData($Members['dir']), $this->MaxEntrySize, $this->Truncated);
         $Len = \strlen($Dir);
         $I = 0;
         $Modules = [];
@@ -548,6 +556,7 @@ class OleHandler extends ArchiveHandler
                 break;
             }
             if ($Current >= 1000) {
+                $this->Truncated = true;
                 break;
             }
         }
@@ -557,7 +566,7 @@ class OleHandler extends ArchiveHandler
                 continue;
             }
             $Raw = $this->streamData($Members[$Key]);
-            $Source = self::decompressVba(\substr($Raw, $Module['Offset']), $this->MaxEntrySize);
+            $Source = self::decompressVba(\substr($Raw, $Module['Offset']), $this->MaxEntrySize, $this->Truncated);
             $Name = \preg_replace('~[^\x20-\x7E]|[\\\\/]~', '_', $Module['Name']);
             if (!$this->addEntry($Name . '.bas', $Source, \strlen($Raw))) {
                 return false;
@@ -581,6 +590,7 @@ class OleHandler extends ArchiveHandler
             [$Offset, $End] = \array_pop($Stack);
             while ($Offset + 8 <= $End) {
                 if (++$Visited > self::MAX_RECORDS) {
+                    $this->Truncated = true;
                     return;
                 }
                 $VerInstance = self::u16($Data, $Offset);
@@ -599,6 +609,9 @@ class OleHandler extends ArchiveHandler
                 $Stored = \substr($Data, $Body + 4, $BodyEnd - $Body - 4);
                 if (($VerInstance >> 4) === 1) {
                     $Declared = self::u32($Data, $Body);
+                    if ($Declared > $this->MaxEntrySize) {
+                        $this->Truncated = true;
+                    }
                     $Stored = $this->inflate($Stored, \min(\max($Declared, 1), $this->MaxEntrySize));
                 }
                 if (!$this->addEntry('ExOleObjStg.bin', $Stored, $BodyEnd - $Body - 4)) {

@@ -260,6 +260,82 @@ if (function_exists('bzopen')) {
     }
 }
 
+// Test that handlers report when they've cut content off at a limit (and only then).
+$Flags = function (string $Data, int $Max = 0): bool {
+    $Handler = new \phpMussel\Core\CompressionHandler($Data, $Max);
+    $Handler->TryEverything();
+    return $Handler->Truncated;
+};
+$Bomb = gzencode(str_repeat('A', 5000));
+$Layers = 'x';
+for ($Count = 0; $Count < 20; $Count++) {
+    $Layers = gzencode($Layers);
+}
+if (
+    $Flags($Bomb) !== false ||
+    $Flags($Bomb, 5000) !== false ||
+    $Flags($Bomb, 4999) !== true ||
+    $Flags(gzencode('AAAA') . gzencode('BBBBBB'), 4) !== true ||
+    $Flags(gzencode('AAAA') . gzencode('BBBBBB'), 10) !== false ||
+    $Flags('Hello, world!') !== false ||
+    $Flags($Layers) !== true
+) {
+    echo 'The compression handler didn\'t report truncation as expected.' . PHP_EOL;
+    exit(17);
+}
+unset($Bomb, $Layers);
+$Fixture = file_get_contents($TestsPath . 'ole_vba_nested.ole');
+$Ole = function (int $Entry, int $Total = 0) use ($Fixture): bool {
+    $Handler = new \phpMussel\Core\OleHandler($Fixture, $Entry, $Total);
+    while ($Handler->EntryNext()) {
+        $Handler->EntryRead();
+    }
+    return $Handler->Truncated;
+};
+$Compressed = gzcompress(str_repeat('A', 2000));
+$Pdf = "%PDF-1.5\r2 0 obj\r<</Type/Filespec/UF(b.txt)/EF<</F 3 0 R>>>>\rendobj\r" .
+    "3 0 obj\r<</Filter/FlateDecode/Length " . strlen($Compressed) . ">>\rstream\r" . $Compressed . "\rendstream\rendobj\r";
+$PdfFlag = function (int $Stream, int $Total = 0) use ($Pdf): bool {
+    $Handler = new \phpMussel\Core\PdfHandler($Pdf, $Stream, $Total);
+    while ($Handler->EntryNext()) {
+        $Handler->EntryRead();
+    }
+    return $Handler->Truncated;
+};
+if (
+    $Ole(0) !== false ||
+    $Ole(1000) !== true ||
+    $Ole(0, 1000) !== true ||
+    $PdfFlag(0) !== false ||
+    $PdfFlag(2000) !== false ||
+    $PdfFlag(10) !== true ||
+    $PdfFlag(0, 500) !== true
+) {
+    echo 'The OLE or PDF handler didn\'t report truncation as expected.' . PHP_EOL;
+    exit(18);
+}
+
+// Test that the scanner records partial scans (and leaves the scan results themselves alone).
+$Original = $Loader->Configuration['files']['scannable_threshold'];
+$Loader->Configuration['files']['scannable_threshold'] = '10';
+$Partial = $Scanner->scan($TestsPath . 'samples/hello.txt', 1);
+$PartialFlag = $Scanner->wasPartial();
+$PartialReasons = array_values($Loader->ScanResultsPartial);
+$Loader->Configuration['files']['scannable_threshold'] = $Original;
+$Full = $Scanner->scan($TestsPath . 'samples/hello.txt', 1);
+if (
+    !$PartialFlag ||
+    $PartialReasons !== [['scannable_threshold']] ||
+    $Loader->InstanceCache['PartialScans'] !== 0 ||
+    $Scanner->wasPartial() ||
+    $Loader->ScanResultsPartial !== [] ||
+    array_values($Partial) !== [1] ||
+    array_values($Full) !== [1]
+) {
+    echo 'The scanner didn\'t record partial scans as expected.' . PHP_EOL;
+    exit(19);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

@@ -223,3 +223,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.27]: The limits used by the PDF, OLE and compression handlers are now reduced automatically when PHP has little memory available.
 - [2026.11.27]: GZ decompression now decodes every member of a multi-member GZ file.
 - [2026.11.27]: Normalised casing for hex escapes.
+- [2026.11.28]: Handlers (PDF, OLE and compression) now report when content was cut off at a limit, and the scanner records partial scans (`Loader->ScanResultsPartial`, `Scanner::wasPartial()`), so front-ends can distinguish "no problems found" from "no problems found, but the scan was only partial".

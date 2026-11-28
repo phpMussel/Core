@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Archive handler (last modified: 2026.11.27).
+ * This file: Archive handler (last modified: 2026.11.28).
  */
 
 namespace phpMussel\Core;
@@ -28,6 +28,13 @@ abstract class ArchiveHandler implements ArchiveHandlerInterface
      * 2: Pointer isn't valid, isn't accessible, or failed to open/stream.
      */
     public $ErrorState = -1;
+
+    /**
+     * @var bool Set to true when the handler had to cut content off (because of a
+     *      size, count or depth limit), meaning that what's been exposed to the
+     *      scanner might not be everything there was to scan.
+     */
+    public $Truncated = false;
 
     /**
      * Works out how much memory PHP has left to work with.

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Norwegian language data (last modified: 2026.03.18).
+# This file: Norwegian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "Makroer er ikke tillatt"
  Missing filename: "Mangler filnavn"
  No problems found: "Ingen problemer funnet."
+ No problems found, but the scan was only partial: "Ingen problemer funnet, men skanningen var bare delvis."
  Only image files are permitted: "Bare bildefiler er tillatt"
  Quarantined as: "Plassert i karantene som «%s.qfu»."
  Recursion depth limit exceeded: "Grensen for rekursjonsdybde overskredet"

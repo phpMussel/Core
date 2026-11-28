@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Bangla language data (last modified: 2026.11.13).
+# This file: Bangla language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -71,7 +71,8 @@ response:
  Invalid file: "অবৈধ ফাইল!"
  Macros aren_t permitted: "ম্যাক্রো অনুমোদিত নয়"
  Missing filename: "অনুপস্থিত ফাইলের নাম"
- No problems found: "কোন সমস্যা খুঁজে পাওয়া যায়নি।"
+ No problems found: "কোনো সমস্যা পাওয়া যায়নি।"
+ No problems found, but the scan was only partial: "কোনো সমস্যা পাওয়া যায়নি, তবে স্ক্যানটি ছিল কেবল আংশিক।"
  Only image files are permitted: "কেবলমাত্র ইমেজ ফাইলগুলির অনুমতি রয়েছে"
  Quarantined as: "সংগ্রাহক মধ্যে \"%s.qfu\" হিসাবে।"
  Recursion depth limit exceeded: "পুনরাবৃত্তি গভীরতা সীমা অতিক্রম করেছে"

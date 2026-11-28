@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Vietnamese language data (last modified: 2026.09.24).
+# This file: Vietnamese language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -71,7 +71,8 @@ response:
  Invalid file: "Tập tin không hợp lệ!"
  Macros aren_t permitted: "Macro không được phép"
  Missing filename: "Tên tập tin bị thiểu"
- No problems found: "Không tiềm được vấn đề."
+ No problems found: "Không tìm thấy vấn đề gì."
+ No problems found, but the scan was only partial: "Không tìm thấy vấn đề gì, nhưng quá trình quét chỉ mới thực hiện một phần."
  Only image files are permitted: "Chỉ cho phép tập tin hình ảnh"
  Quarantined as: "Đã được kiểm dịch là \"%s.qfu\"."
  Recursion depth limit exceeded: "Độ sâu đệ quy bị quá giới hạn"

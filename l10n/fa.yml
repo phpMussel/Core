@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Farsi language data (last modified: 2026.11.13).
+# This file: Farsi language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -76,7 +76,8 @@ response:
  Invalid file: "فایل نامعتبر!"
  Macros aren_t permitted: "ماکروها مجاز نیستند"
  Missing filename: "نام فایل موجود نیست"
- No problems found: "مشکلی پیدا نشد."
+ No problems found: "مشکلی یافت نشد."
+ No problems found, but the scan was only partial: "مشکلی یافت نشد، اما اسکن تنها به‌صورت جزئی انجام شد."
  Only image files are permitted: "فقط فایل های تصویری مجاز هستند"
  Quarantined as: "به عنوان \"%s.qfu\" قرنطینه شده است."
  Recursion depth limit exceeded: "تکرار بازگشتی از حد عمق تکرار بیشتر شد"

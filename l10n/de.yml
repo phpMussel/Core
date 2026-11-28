@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: German language data (last modified: 2025.03.29).
+# This file: German language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -70,6 +70,7 @@ response:
  Macros aren_t permitted: "Makros sind nicht erlaubt"
  Missing filename: "Fehlender Dateiname"
  No problems found: "Keine Probleme gefunden."
+ No problems found, but the scan was only partial: "Keine Probleme gefunden, aber der Scan war nur unvollständig."
  Only image files are permitted: "Nur Bilddateien erlaubt"
  Quarantined as: "Als „%s.qfu“ unter Quarantäne gestellt."
  Recursion depth limit exceeded: "Rekursionstiefe-Limit überschritten"

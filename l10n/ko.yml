@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Korean language data (last modified: 2026.11.13).
+# This file: Korean language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "매크로는 허용되지 않습니다"
  Missing filename: "파일 이름이 존재하지 않습니다"
  No problems found: "문제는 발견되지 않았습니다."
+ No problems found, but the scan was only partial: "문제는 발견되지 않았으나, 검사는 부분적으로만 수행되었습니다."
  Only image files are permitted: "이미지 파일 만 허용"
  Quarantined as: "\"%s.qfu\"로 격리."
  Recursion depth limit exceeded: "재귀 정의 호출의 반복 횟수를 초과했습니다"

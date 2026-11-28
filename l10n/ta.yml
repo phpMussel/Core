@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Tamil language data (last modified: 2026.11.13).
+# This file: Tamil language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -73,7 +73,8 @@ response:
  Invalid file: "தவறான கோப்பு!"
  Macros aren_t permitted: "மேக்ரோக்கள் அனுமதிக்கப்படவில்லை"
  Missing filename: "கோப்பு பெயர் இல்லை"
- No problems found: "எந்த சிக்கலும் காணப்படவில்லை."
+ No problems found: "எந்தப் சிக்கலும் கண்டறியப்படவில்லை."
+ No problems found, but the scan was only partial: "எந்தப் சிக்கலும் கண்டறியப்படவில்லை, ஆனால் ஸ்கேன் பகுதி அளவிலேயே மேற்கொள்ளப்பட்டது."
  Only image files are permitted: "படக் கோப்புகள் மட்டுமே அனுமதிக்கப்படுகின்றன"
  Quarantined as: "\"%s.qfu\" என தனிமைப்படுத்தப்பட்டுள்ளது."
  Recursion depth limit exceeded: "மறுநிகழ்வு ஆழ வரம்பு மீறியது"

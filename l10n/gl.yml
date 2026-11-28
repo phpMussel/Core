@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Galician language data (last modified: 2026.09.24).
+# This file: Galician language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -70,6 +70,7 @@ response:
  Macros aren_t permitted: "Non se permiten macros"
  Missing filename: "Falta o nome do ficheiro"
  No problems found: "Non se atopou ningún problema."
+ No problems found, but the scan was only partial: "Non se atopou ningún problema, pero a análise foi só parcial."
  Only image files are permitted: "Só se permiten ficheiros de imaxe"
  Quarantined as: "En corentena como \"%s.qfu\"."
  Recursion depth limit exceeded: "Superouse o límite de profundidade de recursión"

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Serbian language data (last modified: 2025.07.27).
+# This file: Serbian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -80,6 +80,7 @@ response:
  Macros aren_t permitted: "Макрои нису дозвољени"
  Missing filename: "Недостаје назив датотеке"
  No problems found: "Нису пронађени проблеми."
+ No problems found, but the scan was only partial: "Нису пронађени проблеми, али скенирање је било само делимично."
  Only image files are permitted: "Дозвољене су само датотеке са сликама"
  Quarantined as: "У карантину као „%s.qfu“."
  Recursion depth limit exceeded: "Прекорачена је граница дубине рекурзије"

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Hebrew language data (last modified: 2026.11.13).
+# This file: Hebrew language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,6 +74,7 @@ response:
  Macros aren_t permitted: "מאקרו אסור"
  Missing filename: "שם הקובץ חסר"
  No problems found: "לא נמצאו בעיות."
+ No problems found, but the scan was only partial: "לא נמצאו בעיות, אך הסריקה הייתה חלקית בלבד."
  Only image files are permitted: "רק קבצי תמונה מותרים"
  Quarantined as: "בהסגר כ\"%s.qfu\"."
  Recursion depth limit exceeded: "חרג ממגבלת עומק הרקורסיה"

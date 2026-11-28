@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Bosnian language data (last modified: 2026.11.13).
+# This file: Bosnian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -75,6 +75,7 @@ response:
  Macros aren_t permitted: "Makroi nisu dozvoljeni"
  Missing filename: "Nedostaje naziv datoteke"
  No problems found: "Nisu pronađeni problemi."
+ No problems found, but the scan was only partial: "Nisu pronađeni problemi, ali skeniranje je bilo samo djelimično."
  Only image files are permitted: "Dozvoljene su samo datoteke sa slikama"
  Quarantined as: "U karantinu kao \"%s.qfu\"."
  Recursion depth limit exceeded: "Prekoračena je granica dubine rekurzije"

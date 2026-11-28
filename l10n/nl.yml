@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Dutch language data (last modified: 2026.11.13).
+# This file: Dutch language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -70,6 +70,7 @@ response:
  Macros aren_t permitted: "Macro's zijn niet toegestaan"
  Missing filename: "Ontbrekende bestandsnaam"
  No problems found: "Geen problemen gevonden."
+ No problems found, but the scan was only partial: "Geen problemen gevonden, maar de scan was slechts gedeeltelijk."
  Only image files are permitted: "Alleen afbeeldingsbestanden zijn toegestaan"
  Quarantined as: "In quarantaine geplaatst als \"%s.qfu\"."
  Recursion depth limit exceeded: "Recursie dieptelimiet overschreden"

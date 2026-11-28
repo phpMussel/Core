@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Hindi language data (last modified: 2026.11.13).
+# This file: Hindi language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,6 +74,7 @@ response:
  Macros aren_t permitted: "मैक्रोज़ की अनुमति नहीं है"
  Missing filename: "गुम फाइल नाम"
  No problems found: "कोई समस्या नहीं मिली।"
+ No problems found, but the scan was only partial: "कोई समस्या नहीं मिली, लेकिन स्कैन केवल आंशिक था।"
  Only image files are permitted: "केवल छवियों की अनुमति है"
  Quarantined as: "\"%s.qfu\" के रूप में क्वारंटाइन।"
  Recursion depth limit exceeded: "पुनरावर्ती गहराई सीमा पार हो गई"

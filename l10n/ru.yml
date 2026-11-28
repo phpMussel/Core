@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Russian language data (last modified: 2025.03.29).
+# This file: Russian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -79,7 +79,8 @@ response:
  Invalid file: "Неверный файл!"
  Macros aren_t permitted: "Макросы не разрешены"
  Missing filename: "Отсутствует имя файла"
- No problems found: "Проблемы не найдены."
+ No problems found: "Проблем не обнаружено."
+ No problems found, but the scan was only partial: "Проблем не обнаружено, но сканирование было лишь частичным."
  Only image files are permitted: "Разрешены только файлы изображений"
  Quarantined as: "Помещен на карантин в «%s.qfu»."
  Recursion depth limit exceeded: "Лимит глубины рекурсии превышена"

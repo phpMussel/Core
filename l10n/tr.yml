@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Turkish language data (last modified: 2026.11.13).
+# This file: Turkish language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -71,7 +71,8 @@ response:
  Invalid file: "Geçersiz dosya!"
  Macros aren_t permitted: "Makrolara izin verilmez"
  Missing filename: "Dosya adı eksik"
- No problems found: "Hiçbir sorun bulunamadı."
+ No problems found: "Bir sorun tespit edilmedi."
+ No problems found, but the scan was only partial: "Bir sorun tespit edilmedi, ancak tarama yalnızca kısmiydi."
  Only image files are permitted: "Yalnızca resim dosyalarına izin verilir"
  Quarantined as: "\"%s.qfu\" olarak karantinaya alındı."
  Recursion depth limit exceeded: "Yineleme derinliği sınırı aşıldı"

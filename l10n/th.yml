@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Thai language data (last modified: 2026.09.24).
+# This file: Thai language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "ไม่อนุญาตให้ใช้แมโคร"
  Missing filename: "ไม่มีชื่อไฟล์"
  No problems found: "ไม่พบปัญหาใด."
+ No problems found, but the scan was only partial: "ไม่พบปัญหาใด แต่การสแกนเป็นเพียงการสแกนบางส่วนเท่านั้น."
  Only image files are permitted: "อนุญาตเพียงไฟล์รูปภาพ"
  Quarantined as: "เป็นกักกันที่ \"%s.qfu\"."
  Recursion depth limit exceeded: "จำกัดความลึกสำหรับการทับซ้ำเกินแล้ว"

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Gujarati language data (last modified: 2026.11.13).
+# This file: Gujarati language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "મેક્રોની પરવાનગી નથી"
  Missing filename: "ફાઇલનામ ખૂટે છે"
  No problems found: "કોઈ સમસ્યા મળી નથી."
+ No problems found, but the scan was only partial: "કોઈ સમસ્યા મળી નથી, પરંતુ સ્કેન માત્ર આંશિક હતું."
  Only image files are permitted: "માત્ર ઇમેજ ફાઇલોને જ મંજૂરી છે"
  Quarantined as: "\"%s.qfu\" તરીકે સંસર્ગનિષેધમાં."
  Recursion depth limit exceeded: "પુનરાવર્તન ઊંડાઈ મર્યાદા ઓળંગાઈ"

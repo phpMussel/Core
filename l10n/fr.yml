@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: French language data (last modified: 2026.03.26).
+# This file: French language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -78,7 +78,8 @@ response:
  Invalid file: "Fichier non valide\_!"
  Macros aren_t permitted: "Les macros ne sont pas autorisées"
  Missing filename: "Nom de fichier manquant"
- No problems found: "Pas de problème trouvé."
+ No problems found: "Aucun problème trouvé."
+ No problems found, but the scan was only partial: "Aucun problème trouvé, mais l'analyse n'était que partielle."
  Only image files are permitted: "Seuls les fichiers images sont autorisés"
  Quarantined as: "Mis en quarantaine comme «\_%s.qfu\_»."
  Recursion depth limit exceeded: "Profondeur limite de récursion dépassée"

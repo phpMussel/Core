@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: English language data (last modified: 2026.09.24).
+# This file: English language data (last modified: 2026.11.28).
 ##/
 
 SafeBrowseLookup:
@@ -67,6 +67,7 @@ response:
  Macros aren_t permitted: "Macros aren't permitted"
  Missing filename: "Missing filename"
  No problems found: "No problems found."
+ No problems found, but the scan was only partial: "No problems found, but the scan was only partial."
  Only image files are permitted: "Only image files are permitted"
  Quarantined as: "Quarantined as \"%s.qfu\"."
  Recursion depth limit exceeded: "Recursion depth limit exceeded"

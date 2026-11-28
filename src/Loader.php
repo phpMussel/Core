@@ -98,7 +98,7 @@ class Loader
     /**
      * @var string phpMussel version number (SemVer).
      */
-    public $ScriptVersion = '3.8.0';
+    public $ScriptVersion = '3.9.0';
 
     /**
      * @var string phpMussel version identifier (complete notation).
@@ -131,7 +131,11 @@ class Loader
     public $ScanResultsText = [];
 
     /**
-     * @var array Contains scan results as integers.
+     * @var array Contains scan results as integers. Currently, possible values
+     *      range from -5 to 2; Refer to the phpdocs for the Scanner->scan()
+     *      method's $Format parameter (specifically, the integer results) for
+     *      more information (possible values here should be the same as the
+     *      listed possible integer results).
      */
     public $ScanResultsIntegers = [];
 

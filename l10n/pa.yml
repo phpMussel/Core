@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Punjabi language data (last modified: 2026.11.13).
+# This file: Punjabi language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -156,6 +156,9 @@ response:
  No problems found:
   pa-IN: "ਕੋਈ ਸਮੱਸਿਆ ਨਹੀਂ ਮਿਲੀ।"
   [pa-160, pa-Arab, pa-PK]: "کوئی مسئلہ نئیں ملیا۔"
+ No problems found, but the scan was only partial:
+  pa-IN: "ਕੋਈ ਸਮੱਸਿਆ ਨਹੀਂ ਮਿਲੀ, ਪਰ ਸਕੈਨ ਸਿਰਫ਼ ਅਧੂਰਾ ਸੀ।"
+  [pa-160, pa-Arab, pa-PK]: "کوئی مسئلہ نئیں ملیا، لیکن سکین صرف جزوی سی۔"
  Only image files are permitted:
   pa-IN: "ਸਿਰਫ ਚਿੱਤਰ ਫਾਈਲਾਂ ਦੀ ਇਜਾਜ਼ਤ ਹੈ"
   [pa-160, pa-Arab, pa-PK]: "صرف تصویری فائلاں دی اجازت اے"

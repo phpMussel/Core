@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Portuguese language data (last modified: 2026.09.24).
+# This file: Portuguese language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -69,7 +69,8 @@ response:
  Invalid file: "Arquivo inválido!"
  Macros aren_t permitted: "Macros não são permitidas"
  Missing filename: "Nome do arquivo está ausente"
- No problems found: "Não problemas encontrados."
+ No problems found: "Nenhum problema encontrado."
+ No problems found, but the scan was only partial: "Nenhum problema encontrado, mas a verificação foi apenas parcial."
  Only image files are permitted: "Somente arquivos de imagem são permitidos"
  Quarantined as: "Em quarentena como \"%s.qfu\"."
  Recursion depth limit exceeded: "Recursão profundidade limite excedido"

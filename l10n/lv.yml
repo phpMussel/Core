@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Latvian language data (last modified: 2026.09.24).
+# This file: Latvian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,6 +74,7 @@ response:
  Macros aren_t permitted: "Makro nav atļauts"
  Missing filename: "Trūkst faila nosaukuma"
  No problems found: "Netika atrasta neviena problēma."
+ No problems found, but the scan was only partial: "Netika atrasta neviena problēma, taču skenēšana bija tikai daļēja."
  Only image files are permitted: "Ir atļauti tikai attēlu faili"
  Quarantined as: "Ievietots karantīnā kā \"%s.qfu\"."
  Recursion depth limit exceeded: "Ir pārsniegts rekursijas dziļuma ierobežojums"

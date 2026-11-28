@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Bulgarian language data (last modified: 2025.03.29).
+# This file: Bulgarian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -78,7 +78,8 @@ response:
  Invalid file: "Невалиден файл!"
  Macros aren_t permitted: "Макросите не са разрешени"
  Missing filename: "Липсва име на файл"
- No problems found: "Няма намерени проблеми."
+ No problems found: "Не са открити проблеми."
+ No problems found, but the scan was only partial: "Не са открити проблеми, но сканирането беше само частично."
  Only image files are permitted: "Разрешени са само файлове с изображения"
  Quarantined as: "Под карантина като „%s.qfu“."
  Recursion depth limit exceeded: "Ограничението за дълбочина на рекурсия е надвишено"

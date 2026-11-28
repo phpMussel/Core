@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Japanese language data (last modified: 2026.05.06).
+# This file: Japanese language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "マクロは許可されていません"
  Missing filename: "ファイル名が存在しません"
  No problems found: "問題は検出されませんでした。"
+ No problems found, but the scan was only partial: "問題は見つかりませんでしたが、スキャンは部分的なものでした。"
  Only image files are permitted: "画像ファイルのみ許可されています"
  Quarantined as: "「%s.qfu」として検疫。"
  Recursion depth limit exceeded: "再帰定義呼び出しの繰り返し回数が上限を超えました"

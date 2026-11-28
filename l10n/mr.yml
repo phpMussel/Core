@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Marathi language data (last modified: 2026.11.13).
+# This file: Marathi language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "मॅक्रोना परवानगी नाही"
  Missing filename: "फाइलनाव गहाळ आहे"
  No problems found: "कोणतीही समस्या आढळली नाही."
+ No problems found, but the scan was only partial: "कोणतीही समस्या आढळली नाही, परंतु स्कॅन केवळ अंशतःच झाले होते."
  Only image files are permitted: "फक्त इमेज फायलींना परवानगी आहे"
  Quarantined as: "\"%s.qfu\" म्हणून अलग ठेवले."
  Recursion depth limit exceeded: "पुनरावृत्ती खोली मर्यादा ओलांडली"

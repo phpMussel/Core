@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Arabic language data (last modified: 2026.09.24).
+# This file: Arabic language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -71,7 +71,8 @@ response:
  Invalid file: "ملف غير صالح!"
  Macros aren_t permitted: "وحدات الماكرو غير مسموح بها"
  Missing filename: "مفقود اسم الملف"
- No problems found: "الكشف لا مشاكل."
+ No problems found: "لم يُعثر على أي مشكلات."
+ No problems found, but the scan was only partial: "لم يُعثر على أي مشكلات، لكن الفحص كان جزئياً فقط."
  Only image files are permitted: "يسمح بملفات الصور فقط"
  Quarantined as: "الحجر الصحي بأنه \"%s.qfu\"."
  Recursion depth limit exceeded: "تجاوزت الحد عمق العودية"

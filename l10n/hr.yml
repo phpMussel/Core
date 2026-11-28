@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Croatian language data (last modified: 2026.11.13).
+# This file: Croatian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,7 +74,8 @@ response:
  Invalid file: "Neispravna datoteka!"
  Macros aren_t permitted: "Makronaredbe nisu dopuštene"
  Missing filename: "Nedostaje naziv datoteke"
- No problems found: "Nisam našao nikakve probleme."
+ No problems found: "Nisu pronađeni problemi."
+ No problems found, but the scan was only partial: "Nisu pronađeni problemi, no skeniranje je bilo samo djelomično."
  Only image files are permitted: "Dopuštene su samo slikovne datoteke"
  Quarantined as: "U karanteni kao \"%s.qfu\"."
  Recursion depth limit exceeded: "Ograničenje dubine rekurzije premašeno"

@@ -182,29 +182,38 @@ class Scanner
      *      the values should point to where the data can be found.
      * @param int $Format The format to return the results as (optional).
      *      1 = An array of the scan results for each item scanned as integers.
-     *      ├── -5 = Indicates the scan failed to complete for other reasons.
+     *      ├── -5 = Indicates the scan failed due to other reasons (e.g., a
+     *      │        configured blocking response to limits being exceeded).
      *      ├── -4 = Indicates that data couldn't be scanned due to encryption.
-     *      ├── -3 = Indicates that problems were encountered with the
-     *      │        phpMussel signatures files and thus the scan failed to
-     *      │        complete.
+     *      ├── -3 = Indicates that signatures files required for scanning the
+     *      │        target were missing or unavailable, so the target couldn't
+     *      │        be scanned.
      *      ├── -2 = Indicates that corrupt data was detected during the scan and
      *      │        thus the scan failed to complete.
-     *      ├── -1 = Indicates that extensions or addons required to execute the
-     *      │        scan were missing and thus the scan failed to complete.
-     *      ├────0 = Indicates that the scan target doesn't exist and thus there was
-     *      │        nothing to scan.
-     *      ├────1 = Indicates that the target was successfully scanned and no
-     *      │        problems were detected (scan target is probably okay).
-     *      └────2 = Indicates that the target was successfully scanned and problems
-     *               were detected (scan target is bad/dangerous).
+     *      ├── -1 = Indicates that extensions required for scanning the target
+     *      │        were missing or unavailable, so the target couldn't be
+     *      │        scanned.
+     *      ├────0 = Indicates the scan target isn't valid or doesn't exist and
+     *      │        so couldn't be scanned.
+     *      ├────1 = Indicates the scan target was scanned and no problems were
+     *      │        found (i.e., the scan target is probably safe/clean), or
+     *      │        the scan target was whitelisted and so wasn't scanned at
+     *      │        all. Doesn't distinguish between thorough scans and
+     *      │        partial scans, so other flags should be checked in
+     *      │        conjunction with the integer when this is important.
+     *      └────2 = Indicates the scan target was scanned and problems were
+     *               found (e.g., viruses or something similarly dangerous), or
+     *               the scan target was blacklisted and so scanning wasn't
+     *               necessary (i.e., it could be blocked outright).
      *      2 = A boolean.
-     *      ├───True = Problems were detected (scan target is bad/dangerous).
-     *      └───False = Problems were not detected (scan target is probably okay).
+     *      ├───True  = Problems were detected (scan target is bad/dangerous).
+     *      └───False = Problems were not detected (scan target is probably
+     *                  safe/clean).
      *      3 = An array of the scan results for each item scanned as human-readable
      *          text.
      *      4 = A string of human-readable text (like 3, but imploded).
      *      Any other value [default] = Formatted text (i.e., the scan results seen
-     *               when using phpMussel/CLI).
+     *                                  when using phpMussel/CLI).
      * @return mixed The scan results (as per the indicated format).
      */
     public function scan($Files, int $Format = 0)
@@ -304,27 +313,6 @@ class Scanner
             $this->Loader->InstanceCache['EndTime2822'],
             \sprintf($this->Loader->L10N->getString('grammar_fullstop'), $this->Loader->L10N->getString('response.Finished'))
         );
-    }
-
-    /**
-     * Records that something could only be scanned partially (because content
-     * was cut off at a limit), so that front-ends and logs can tell the
-     * difference between "nothing found" and "nothing found, but not everything
-     * could be checked". Doesn't change the scan results themselves.
-     *
-     * @param string $ItemRef The reference to the item (as used for the scan results).
-     * @param string $Reason Why ("scannable_threshold", "decompression_limit" or "archive_limit").
-     * @return void
-     */
-    private function markPartial(string $ItemRef, string $Reason): void
-    {
-        if (!isset($this->Loader->ScanResultsPartial[$ItemRef])) {
-            $this->Loader->ScanResultsPartial[$ItemRef] = [];
-            $this->Loader->InstanceCache['PartialScans'] = ($this->Loader->InstanceCache['PartialScans'] ?? 0) + 1;
-        }
-        if (!\in_array($Reason, $this->Loader->ScanResultsPartial[$ItemRef], true)) {
-            $this->Loader->ScanResultsPartial[$ItemRef][] = $Reason;
-        }
     }
 
     /**
@@ -676,7 +664,11 @@ class Scanner
      * @param int $Size The size of the item which had a positive hit.
      * @param string $Name The name of the item which had a positive hit.
      * @param string $Text A human-readable explanation of the hit.
-     * @param int $Code The integer results of the scan.
+     * @param int $Code The integer results of the scan. Currently,
+     *      possible values range from -5 to 2; Refer to the phpdocs for
+     *      the Scanner->scan() method's $Format parameter (specifically, the
+     *      integer results) for more information (possible values here should
+     *      be the same as the listed possible integer results).
      * @param int $Depth The current depth of the scan process.
      * @return void
      */
@@ -735,7 +727,11 @@ class Scanner
                     \sprintf($this->Loader->L10N->getString('response.%s does not exist'), $Name)
                 );
             } elseif ($Code === 1) {
-                $Text = $this->Loader->L10N->getString('response.No problems found');
+                if (isset($this->Loader->ScanResultsPartial[$Name])) {
+                    $Text = $this->Loader->L10N->getString('response.No problems found, but the scan was only partial');
+                } else {
+                    $Text = $this->Loader->L10N->getString('response.No problems found');
+                }
             } else {
                 $Text = $this->Loader->L10N->getString('response.Data not available');
             }
@@ -743,7 +739,7 @@ class Scanner
 
         if ($this->CalledFrom === 'CLI' && !$this->NoColor) {
             if ($Code === 1) {
-                $Text = "\033[0;92m" . $Text . "\033[0;33m";
+                $Text = isset($this->Loader->ScanResultsPartial[$Name]) ? "\033[0;90m" . $Text . "\033[0;33m" : "\033[0;92m" . $Text . "\033[0;33m";
             } elseif ($Code === 2 || $Code < 0) {
                 $Text = "\033[0;91m" . $Text . "\033[0;33m";
             } else {
@@ -869,6 +865,27 @@ class Scanner
     public function cliColour(string $Colour): string
     {
         return $this->NoColor ? '' : $Colour;
+    }
+
+    /**
+     * Records that something could only be scanned partially (because content
+     * was cut off at a limit), so that front-ends and logs can tell the
+     * difference between "nothing found" and "nothing found, but not everything
+     * could be checked". Doesn't change the scan results themselves.
+     *
+     * @param string $ItemRef The reference to the item (as used for the scan results).
+     * @param string $Reason Why ("scannable_threshold", "decompression_limit" or "archive_limit").
+     * @return void
+     */
+    private function markPartial(string $ItemRef, string $Reason): void
+    {
+        if (!isset($this->Loader->ScanResultsPartial[$ItemRef])) {
+            $this->Loader->ScanResultsPartial[$ItemRef] = [];
+            $this->Loader->InstanceCache['PartialScans'] = ($this->Loader->InstanceCache['PartialScans'] ?? 0) + 1;
+        }
+        if (!\in_array($Reason, $this->Loader->ScanResultsPartial[$ItemRef], true)) {
+            $this->Loader->ScanResultsPartial[$ItemRef][] = $Reason;
+        }
     }
 
     /**
@@ -3077,25 +3094,25 @@ class Scanner
                     $this->atHit($DataHash, $DataLen, $ItemRef, $this->Loader->L10N->getString('response.Failed (missing required extensions)'), -1, $ScanDepth);
                     return;
                 }
-            }
-
-            /** ZipHandler needs a file pointer. */
-            if (!$File || !\is_readable($File)) {
-                /**
-                 * File pointer not available. Probably already inside an
-                 * archive. Let's create a temporary file for this.
-                 */
-                $PointerObject = new TemporaryFileHandler($Data, $this->Loader->CachePath);
-                $Pointer = &$PointerObject->Filename;
-                $this->Loader->InstanceCache['tempfilesToDelete'][] = $Pointer;
             } else {
-                /** File pointer available. Let's reference it. */
-                $Pointer = &$File;
-            }
+                /** ZipHandler needs a file pointer. */
+                if (!$File || !\is_readable($File)) {
+                    /**
+                     * File pointer not available. Probably already inside an
+                     * archive. Let's create a temporary file for this.
+                     */
+                    $PointerObject = new TemporaryFileHandler($Data, $this->Loader->CachePath);
+                    $Pointer = &$PointerObject->Filename;
+                    $this->Loader->InstanceCache['tempfilesToDelete'][] = $Pointer;
+                } else {
+                    /** File pointer available. Let's reference it. */
+                    $Pointer = &$File;
+                }
 
-            /** We have a valid a pointer. Let's instantiate the object. */
-            if ($Pointer) {
-                $ArchiveObject = new ZipHandler($Pointer);
+                /** We have a valid a pointer. Let's instantiate the object. */
+                if ($Pointer) {
+                    $ArchiveObject = new ZipHandler($Pointer);
+                }
             }
         }
 
@@ -3113,25 +3130,25 @@ class Scanner
                     $this->atHit($DataHash, $DataLen, $ItemRef, $this->Loader->L10N->getString('response.Failed (missing required extensions)'), -1, $ScanDepth);
                     return;
                 }
-            }
-
-            /** RarHandler needs a file pointer. */
-            if (!$File || !\is_readable($File)) {
-                /**
-                 * File pointer not available. Probably already inside an
-                 * archive. Let's create a temporary file for this.
-                 */
-                $PointerObject = new TemporaryFileHandler($Data, $this->Loader->CachePath);
-                $Pointer = &$PointerObject->Filename;
-                $this->Loader->InstanceCache['tempfilesToDelete'][] = $Pointer;
             } else {
-                /** File pointer available. Let's reference it. */
-                $Pointer = &$File;
-            }
+                /** RarHandler needs a file pointer. */
+                if (!$File || !\is_readable($File)) {
+                    /**
+                     * File pointer not available. Probably already inside an
+                     * archive. Let's create a temporary file for this.
+                     */
+                    $PointerObject = new TemporaryFileHandler($Data, $this->Loader->CachePath);
+                    $Pointer = &$PointerObject->Filename;
+                    $this->Loader->InstanceCache['tempfilesToDelete'][] = $Pointer;
+                } else {
+                    /** File pointer available. Let's reference it. */
+                    $Pointer = &$File;
+                }
 
-            /** We have a valid a pointer. Let's instantiate the object. */
-            if ($Pointer) {
-                $ArchiveObject = new RarHandler($Pointer);
+                /** We have a valid a pointer. Let's instantiate the object. */
+                if ($Pointer) {
+                    $ArchiveObject = new RarHandler($Pointer);
+                }
             }
         }
 

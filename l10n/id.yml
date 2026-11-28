@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Indonesian language data (last modified: 2026.09.24).
+# This file: Indonesian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -71,7 +71,8 @@ response:
  Invalid file: "File tidak valid!"
  Macros aren_t permitted: "Makro tidak diizinkan"
  Missing filename: "Nama file hilang"
- No problems found: "Tidak ada masalah yang diketahui."
+ No problems found: "Tidak ditemukan masalah."
+ No problems found, but the scan was only partial: "Tidak ditemukan masalah, namun pemindaian hanya dilakukan sebagian."
  Only image files are permitted: "Hanya file gambar diizinkan"
  Quarantined as: "Dikarantina sebagai \"%s.qfu\"."
  Recursion depth limit exceeded: "Batas kedalaman rekursi melebihi"

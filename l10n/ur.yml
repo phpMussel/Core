@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Urdu language data (last modified: 2026.11.13).
+# This file: Urdu language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -71,7 +71,8 @@ response:
  Invalid file: "غلط فائل!"
  Macros aren_t permitted: "میکرو کی اجازت نہیں ہے"
  Missing filename: "لاپتہ فائل کا نام"
- No problems found: "کوئی مسئلہ نہیں پایا."
+ No problems found: "کوئی خطرہ نہیں ملا."
+ No problems found, but the scan was only partial: "کوئی خطرہ نہیں ملا، لیکن اسکین صرف جزوی تھا."
  Only image files are permitted: "صرف تصویری فائلوں کی اجازت ہے"
  Quarantined as: "یہ طور قرنطینہ میں \"%s.qfu\" کے."
  Recursion depth limit exceeded: "تکرار کی گہرائی کی حد سے تجاوز کر گئی"

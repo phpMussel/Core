@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Ukrainian language data (last modified: 2025.03.29).
+# This file: Ukrainian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -80,6 +80,7 @@ response:
  Macros aren_t permitted: "Макроси заборонені"
  Missing filename: "Відсутня назва файлу"
  No problems found: "Проблем не виявлено."
+ No problems found, but the scan was only partial: "Проблем не виявлено, але сканування було лише частковим."
  Only image files are permitted: "Дозволяються лише файли зображень"
  Quarantined as: "Поміщено на карантин як «%s.qfu»."
  Recursion depth limit exceeded: "Перевищено обмеження глибини рекурсії"

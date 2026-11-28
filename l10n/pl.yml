@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Polish language data (last modified: 2025.03.29).
+# This file: Polish language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,7 +74,8 @@ response:
  Invalid file: "Niepoprawny plik!"
  Macros aren_t permitted: "Makra są niedozwolone"
  Missing filename: "Brak nazwy pliku"
- No problems found: "Nie znaleziono problemów."
+ No problems found: "Nie wykryto problemów."
+ No problems found, but the scan was only partial: "Nie wykryto problemów, jednak skanowanie było tylko częściowe."
  Only image files are permitted: "Dozwolone są tylko pliki graficzne"
  Quarantined as: "Poddany kwarantannie jako „%s.qfu”."
  Recursion depth limit exceeded: "Przekroczono limit głębokości rekurencji"

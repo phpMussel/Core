@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Romanian language data (last modified: 2025.03.29).
+# This file: Romanian language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -80,6 +80,7 @@ response:
  Macros aren_t permitted: "Macro-urile nu sunt permise"
  Missing filename: "Numele fișierului lipsește"
  No problems found: "Nu s-au găsit probleme."
+ No problems found, but the scan was only partial: "Nu s-au găsit probleme, dar scanarea a fost doar parțială."
  Only image files are permitted: "Sunt permise numai fișierele imagine"
  Quarantined as: "În carantină ca „%s.qfu”."
  Recursion depth limit exceeded: "Limita de adâncime a recursiunii a fost depășită"

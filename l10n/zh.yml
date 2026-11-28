@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Chinese language data (last modified: 2026.09.15).
+# This file: Chinese language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,7 +74,8 @@ response:
  Invalid file: {"zh-Hans": "无效的文件！", "zh-Hant": "無效的檔案！"}
  Macros aren_t permitted: {"zh-Hans": "不允许使用宏", "zh-Hant": "不允許使用宏"}
  Missing filename: {"zh-Hans": "文件名是失踪", "zh-Hant": "檔案名稱是失踪"}
- No problems found: {"zh-Hans": "没有任何问题发现。", "zh-Hant": "沒有任何問題發現。"}
+ No problems found: {"zh-Hans": "未发现威胁。", "zh-Hant": "未發現威脅。"}
+ No problems found, but the scan was only partial: {"zh-Hans": "未发现威胁，但扫描仅为部分扫描。", "zh-Hant": "未發現威脅，但僅進行了部分掃描。"}
  Only image files are permitted: {"zh-Hans": "仅允许图像文件", "zh-Hant": "僅允許圖像檔案"}
  Quarantined as: {"zh-Hans": "隔离为“%s.qfu”。", "zh-Hant": "隔離為『%s.qfu』。"}
  Recursion depth limit exceeded: {"zh-Hans": "递归深度超过是限制", "zh-Hant": "遞歸深度超過是限制"}

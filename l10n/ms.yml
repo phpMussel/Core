@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Malay language data (last modified: 2026.09.24).
+# This file: Malay language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -72,6 +72,7 @@ response:
  Macros aren_t permitted: "Makro tidak dibenarkan"
  Missing filename: "Nama fail hilang"
  No problems found: "Tiada masalah ditemui."
+ No problems found, but the scan was only partial: "Tiada masalah ditemui, namun imbasan tersebut hanyalah separa."
  Only image files are permitted: "Hanya fail imej dibenarkan"
  Quarantined as: "Dikuarantin sebagai \"%s.qfu\"."
  Recursion depth limit exceeded: "Had kedalaman rekursi melebihi"

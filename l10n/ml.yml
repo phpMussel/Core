@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Malayalam language data (last modified: 2026.11.13).
+# This file: Malayalam language data (last modified: 2026.11.28).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -74,6 +74,7 @@ response:
  Macros aren_t permitted: "മാക്രോകൾ അനുവദനീയമല്ല"
  Missing filename: "ഫയലിൻ്റെ പേര് കാണുന്നില്ല"
  No problems found: "പ്രശ്നങ്ങളൊന്നും കണ്ടെത്തിയില്ല."
+ No problems found, but the scan was only partial: "പ്രശ്നങ്ങളൊന്നും കണ്ടെത്തിയില്ല, എന്നാൽ സ്കാനിംഗ് ഭാഗികം മാത്രമായിരുന്നു."
  Only image files are permitted: "ചിത്രങ്ങളുടെ ഫയലുകൾ മാത്രമേ അനുവദിക്കൂ"
  Quarantined as: "\"%s.qfu\" ആയി ക്വാറൻ്റൈൻ ചെയ്‌തു."
  Recursion depth limit exceeded: "ആവർത്തന ഡെപ്ത് പരിധി കവിഞ്ഞു"

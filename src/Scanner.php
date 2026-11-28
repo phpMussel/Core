@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.11.28).
+ * This file: The scanner (last modified: 2026.11.29).
  */
 
 namespace phpMussel\Core;
@@ -1252,7 +1252,7 @@ class Scanner
 
             /** Add hash cache entry here if necessary (e.g., because of encryption). */
             if (
-                empty($this->Loader->InstanceCache['wc']) &&
+                empty($this->Loader->InstanceCache['wc']) && // The 'wc' flag can optionally be set by the user when using phpMussel CLI-mode.
                 ($InSha256 = \hash('sha256', $In)) &&
                 ($AtInstanceLookupKey = \sprintf('%s:%d:%s', $InSha256, \strlen($In), $OriginalFilenameClean)) &&
                 isset($this->Loader->ScanResultsIntegers[$AtInstanceLookupKey]) &&
@@ -1547,6 +1547,7 @@ class Scanner
             \strpos(',bin,ole,xml,rels,', ',' . $xt . ',') !== false
         );
 
+        /** The 'sf' flag can optionally be set by the user when using phpMussel CLI-mode. */
         if (!empty($this->Loader->InstanceCache['sf'])) {
             if (!isset($this->Loader->InstanceCache['Print after CLI scan'])) {
                 $this->Loader->InstanceCache['Print after CLI scan'] = '';
@@ -1703,9 +1704,11 @@ class Scanner
                 }
             }
             if (\count($Switch) > 1) {
+                /** The 'sf' flag can optionally be set by the user when using phpMussel CLI-mode. */
                 if (!empty($this->Loader->InstanceCache['sf'])) {
                     $this->Loader->InstanceCache['Print after CLI scan'] .= \sprintf("\$%s = %s\n", $theSwitch, $Switch[1]);
                 }
+
                 if ($Switch[1] === 'true') {
                     $$theSwitch = true;
                     continue;
@@ -1716,9 +1719,11 @@ class Scanner
                 }
                 $$theSwitch = $Switch[1];
             } else {
+                /** The 'sf' flag can optionally be set by the user when using phpMussel CLI-mode. */
                 if (!empty($this->Loader->InstanceCache['sf'])) {
                     $this->Loader->InstanceCache['Print after CLI scan'] .= \sprintf("\$%s = %s\n", $theSwitch, !isset($$theSwitch) || !$$theSwitch ? 'true' : 'false');
                 }
+
                 if (!isset($$theSwitch)) {
                     $$theSwitch = true;
                     continue;
@@ -2932,7 +2937,10 @@ class Scanner
         $this->Loader->Events->fireEvent('afterVirusTotal');
 
         /** Add hash cache entry. */
-        if (empty($this->Loader->InstanceCache['wc']) && !empty($HashCacheID)) {
+        if (
+            empty($this->Loader->InstanceCache['wc']) && // The 'wc' flag can optionally be set by the user when using phpMussel CLI-mode.
+            !empty($HashCacheID)
+        ) {
             /** 0: (int) {-5...2}; 1: Text. */
             $HashCacheEntry = \json_encode([
                 $this->Loader->ScanResultsIntegers[$AtInstanceLookupKey] ?? 1,

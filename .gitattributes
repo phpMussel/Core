@@ -10,6 +10,7 @@ switch.dat eol=lf
 *.gz binary
 *.jpeg binary
 *.jpg binary
+*.lzma2 binary
 *.ole binary
 *.pdf binary
 *.png binary
@@ -17,7 +18,6 @@ switch.dat eol=lf
 *.rtf binary
 *.swf binary
 *.tar binary
-*.xdp binary
 *.zip binary
 
 # Refer to:

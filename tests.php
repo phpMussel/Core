@@ -573,6 +573,80 @@ if (
     exit(30);
 }
 
+// Test xz and lzma decompression (made by the real xz tool): every kind of layout, filters, limits, and damage.
+$Text = 'e6807fae5aca44589a43a02a7706bf70e640a0c19830ba0e928760d1963a1c09';
+$Exe = '9fef86ed4c7a22527e8f31b8388b4052e389ed98dbc686ae4e5ae4646f2aa8c2';
+$Decompress = function (string $File, int $Max = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\CompressionHandler(file_get_contents($TestsPath . $File), $Max);
+    $Same = $Handler->TryEverything();
+    return [hash('sha256', $Handler->Data), $Handler->Truncated, $Same, strlen($Handler->Data)];
+};
+$Bomb = $Decompress('xz_bomb.xz', 1048576);
+$Ia64 = $Decompress('xz_ia64.xz');
+if (
+    $Decompress('xz_text.xz') !== [$Text, false, false, 3690] ||
+    $Decompress('xz_blocks.xz') !== [$Text, false, false, 3690] ||
+    $Decompress('xz_multi.xz') !== ['7ce4c24258ccc203e286f58943b9e889417a60f44c8bd8e47252d5465466c889', false, false, 6190] ||
+    $Decompress('xz_chain.xz') !== [$Exe, false, false, 2500] ||
+    $Decompress('lzma_text.lzma') !== [$Text, false, false, 3690] ||
+    $Decompress('lzma_odd.lzma') !== [$Text, false, false, 3690] ||
+    $Bomb[3] > 1048576 || !$Bomb[1] || $Bomb[2] ||
+    $Decompress('xz_bomb.xz')[3] !== 3145728 ||
+    !$Ia64[1] || !$Ia64[2] || $Ia64[0] !== hash_file('sha256', $TestsPath . 'xz_ia64.xz')
+) {
+    echo 'The xz or lzma decompression didn\'t produce the expected results.' . PHP_EOL;
+    exit(33);
+}
+
+// Test that damaged xz and lzma data never causes errors, and that ordinary files aren't mistaken for them.
+mt_srand(5);
+foreach (['xz_text.xz', 'xz_blocks.xz', 'xz_multi.xz', 'lzma_text.lzma'] as $File) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < $Length + 150; $Try++) {
+        $Copy = $Try < $Length ? substr($Original, 0, $Try) : $Original;
+        if ($Try >= $Length) {
+            $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+            $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+        }
+        try {
+            (new \phpMussel\Core\CompressionHandler($Copy, 100000))->TryEverything();
+        } catch (\Throwable $Error) {
+            echo 'The decompression failed on damaged data: ' . $Error->getMessage() . PHP_EOL;
+            exit(34);
+        }
+    }
+}
+$Checked = 0;
+foreach (glob($Samples . DIRECTORY_SEPARATOR . '*') as $File) {
+    $Data = file_get_contents($File);
+    $Handler = new \phpMussel\Core\CompressionHandler($Data);
+    if ($Handler->TryXz() === 0 || $Handler->TryLzma() === 0) {
+        echo 'A file was mistaken for xz or lzma data: ' . basename($File) . PHP_EOL;
+        exit(35);
+    }
+    $Checked++;
+}
+for ($Try = 0; $Try < 500; $Try++) {
+    $Handler = new \phpMussel\Core\CompressionHandler(chr(0x5D) . random_bytes(12) . "\0" . random_bytes(mt_rand(0, 3000)));
+    $Handler->TryLzma();
+}
+if ($Checked < 5) {
+    echo 'Too few samples were checked.' . PHP_EOL;
+    exit(36);
+}
+
+// Test scanning xz archives and files (what's inside is scanned).
+$Found = [];
+foreach (['xz_virus.xz', 'xz_virus.tar.xz'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside xz files as expected.' . PHP_EOL;
+    exit(37);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

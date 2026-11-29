@@ -3521,7 +3521,7 @@ class Scanner
      */
     private function dropTrailingCompressionExtension(string $Filename): string
     {
-        return \preg_replace(['~\.t[gbl]?z[\da-z]?$~i', '~\.(?:bz2?|gz|lha|lz[fhowx])$~i'], ['.tar', ''], $Filename);
+        return \preg_replace(['~\.t[gblx]?z[\da-z]?$~i', '~\.(?:bz2?|gz|lha|lz[fhowx]|lzma|xz)$~i'], ['.tar', ''], $Filename);
     }
 
     /**

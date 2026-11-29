@@ -55,6 +55,9 @@ class LzmaDecoder
     /** @var bool True when the data turned out to be corrupt. */
     public $Corrupt = false;
 
+    /** @var int How many bytes of input decodeLzma2 used (when it got as far as the end of the LZMA2 data). */
+    public $Consumed = 0;
+
     /** @var string The output (which is also the dictionary). */
     private $Out = '';
 
@@ -132,19 +135,22 @@ class LzmaDecoder
      * Decodes a raw LZMA2 stream.
      *
      * @param string $In The compressed data.
+     * @param int $Offset Where the LZMA2 data begins in the input.
+     * @param int $Length The length of the input to consider from there (negative for all that remains).
      * @return string The decoded data.
      */
-    public function decodeLzma2(string $In): string
+    public function decodeLzma2(string $In, int $Offset = 0, int $Length = -1): string
     {
         $this->In = $In;
-        $Len = \strlen($In);
-        $P = 0;
+        $Len = $Length < 0 ? \strlen($In) : \min(\strlen($In), $Offset + $Length);
+        $P = $Offset;
         $NeedDict = true;
         $NeedProps = true;
         $Prev = 0;
         while ($P < $Len) {
             $Control = \ord($In[$P++]);
             if ($Control === 0) {
+                $this->Consumed = $P - $Offset;
                 break;
             }
             if ($Control < 0x80) {

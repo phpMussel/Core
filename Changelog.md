@@ -238,3 +238,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.29]: Payloads of embedded objects in OLE files (e.g., files embedded in Word or Excel documents) are now exposed to the scanner.
 - [2026.11.29]: Added an LZMA/LZMA2 decoder and BCJ/Delta filter reversal (pure PHP, size and time limited).
 - [2026.11.29]: Added 7z archive support. Contents of 7z archives (LZMA, LZMA2, Deflate and Copy, with BCJ and Delta filters) are now scanned; encrypted 7z archives are blocked or marked as partial, as with other archive types.
+- [2026.11.29]: Added support for scanning xz and legacy lzma compressed files (including .tar.xz and .txz), with filter support (BCJ, Delta), bomb protection, and partial-scan marking when limits or unsupported filters are encountered.

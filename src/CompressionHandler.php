@@ -38,6 +38,15 @@ class CompressionHandler
      */
     private const CHUNK = 8192;
 
+    /** The magic number at the start of every xz stream. */
+    private const XZ_MAGIC = "\xFD7zXZ\0";
+
+    /** What to use as the time budget (in seconds) when PHP doesn't limit execution time. */
+    private const DEFAULT_TIME_BUDGET = 30.0;
+
+    /** The most blocks of one xz stream, or streams in one xz file, that will be followed. */
+    private const MAX_XZ_BLOCKS = 1000000;
+
     /**
      * @var int Maximum size (in bytes) that decompressing may produce.
      */
@@ -60,21 +69,30 @@ class CompressionHandler
      */
     public $Truncated = false;
 
+    /** @var float How much time (in seconds) is left for LZMA decoding. */
+    private $TimeLeft = 0.0;
+
     /**
      * Constructor.
      *
      * @param string $Data The data to be worked upon.
      * @param int $MaxSize Maximum size (in bytes) that decompressing may produce (zero or less for the default).
      * @param string $TempPath Where temporary files may be written (empty for the system's default location).
+     * @param float $TimeBudget The most time (in seconds) to spend on LZMA decoding in total (zero or less to base it on PHP's execution time limit).
      * @return void
      */
-    public function __construct(string $Data, int $MaxSize = 0, string $TempPath = '')
+    public function __construct(string $Data, int $MaxSize = 0, string $TempPath = '', float $TimeBudget = 0.0)
     {
         $this->Data = $Data;
         if ($MaxSize > 0) {
             $this->MaxSize = $MaxSize;
         }
         $this->TempPath = $TempPath;
+        if ($TimeBudget <= 0.0) {
+            $Max = (float)\ini_get('max_execution_time');
+            $TimeBudget = $Max > 0.0 ? $Max / 3 : self::DEFAULT_TIME_BUDGET;
+        }
+        $this->TimeLeft = $TimeBudget;
     }
 
     /**
@@ -107,6 +125,50 @@ class CompressionHandler
 
         /** Continue. */
         return $this->decompressBz();
+    }
+
+    /**
+     * Try to decompress using XZ (every stream, and every block of each).
+     *
+     * @return int 0 = Success. 1 = Missing prerequisite. 2 = Failure.
+     */
+    public function TryXz(): int
+    {
+        /** Guard. */
+        if (\substr($this->Data, 0, 6) !== self::XZ_MAGIC) {
+            return 2;
+        }
+
+        /** Continue. */
+        return $this->decompressXz();
+    }
+
+    /**
+     * Try to decompress using LZMA (the old ".lzma" format, also known as "LZMA_Alone").
+     *
+     * @return int 0 = Success. 1 = Missing prerequisite. 2 = Failure.
+     */
+    public function TryLzma(): int
+    {
+        /** Guard (this format has no magic number, so be strict about what the header looks like). */
+        if (\strlen($this->Data) < 18 || $this->Data[13] !== "\0") {
+            return 2;
+        }
+        $Props = \ord($this->Data[0]);
+        $Dict = \unpack('V', $this->Data, 1)[1];
+        $Size = \unpack('P', $this->Data, 5)[1];
+        if (
+            $Props >= 225 ||
+            $Props % 9 + \intdiv($Props % 45, 9) > 4 ||
+            $Dict < 4096 ||
+            ($Dict !== 0xFFFFFFFF && ($Dict & ($Dict - 1)) !== 0 && $Dict !== 3 * ($Dict & -$Dict)) ||
+            ($Size !== -1 && ($Size < 0 || $Size >= 0x4000000000))
+        ) {
+            return 2;
+        }
+
+        /** Continue. */
+        return $this->decompressLzma($Props, $Size);
     }
 
     /**
@@ -169,6 +231,12 @@ class CompressionHandler
             if ($this->TryBz() === 0) {
                 continue;
             }
+            if ($this->TryXz() === 0) {
+                continue;
+            }
+            if ($this->TryLzma() === 0) {
+                continue;
+            }
             if ($this->TryLzf() === 0) {
                 continue;
             }
@@ -203,6 +271,213 @@ class CompressionHandler
     {
         $Headroom = ArchiveHandler::memoryHeadroom(\PHP_INT_MAX);
         return \min($this->MaxSize, \max(1048576, \intdiv($Headroom, 8)));
+    }
+
+    /**
+     * Decompresses a ".lzma" file's data, up to the size limit.
+     *
+     * @param int $Props The properties byte.
+     * @param int $Size The size the data declares it has (-1 if it doesn't say).
+     * @return int 0 = Success. 2 = Failure.
+     */
+    private function decompressLzma(int $Props, int $Size): int
+    {
+        $Max = $this->effectiveMaxSize();
+        $Started = \microtime(true);
+        if ($this->TimeLeft <= 0.0) {
+            $this->Truncated = true;
+            return 2;
+        }
+        $Decoder = new LzmaDecoder($Max, $Started + $this->TimeLeft);
+        $Out = $Decoder->decodeLzma(\substr($this->Data, 13), $Props, $Size);
+        $this->TimeLeft -= \microtime(true) - $Started;
+        if ($Decoder->Corrupt || $Out === '' || ($Size >= 0 && \strlen($Out) < \min($Size, $Max) && !$Decoder->Truncated)) {
+            /** Not LZMA data after all (or too damaged to be worth anything). */
+            if ($Decoder->Truncated) {
+                $this->Truncated = true;
+            }
+            return 2;
+        }
+        if ($Decoder->Truncated) {
+            $this->Truncated = true;
+        }
+        $this->Data = $Out;
+        return 0;
+    }
+
+    /**
+     * Reads an xz variable length integer.
+     *
+     * @param string $In The data.
+     * @param int $P Where to read from (moved ahead).
+     * @return int The integer (or -1 when it isn't valid).
+     */
+    private static function xzNumber(string $In, int &$P): int
+    {
+        $Value = 0;
+        for ($I = 0; $I < 9; $I++) {
+            if ($P >= \strlen($In)) {
+                return -1;
+            }
+            $Byte = \ord($In[$P++]);
+            if ($I === 8 && $Byte > 0x7F) {
+                return -1;
+            }
+            $Value |= ($Byte & 0x7F) << (7 * $I);
+            if ($Value < 0) {
+                return -1;
+            }
+            if (($Byte & 0x80) === 0) {
+                return $Byte === 0 && $I > 0 ? -1 : $Value;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Decompresses xz data (every block of every stream), up to the size limit.
+     *
+     * @return int 0 = Success. 2 = Failure.
+     */
+    private function decompressXz(): int
+    {
+        $In = $this->Data;
+        $Len = \strlen($In);
+        $Max = $this->effectiveMaxSize();
+        $Out = '';
+        $P = 0;
+        $Blocks = 0;
+        $Ok = true;
+        while ($Ok && \substr($In, $P, 6) === self::XZ_MAGIC) {
+            /** The stream header (magic, flags, CRC32), which tells us how big each block's check is. */
+            if ($P + 12 > $Len || \ord($In[$P + 6]) !== 0 || (\ord($In[$P + 7]) & 0xF0) !== 0) {
+                $Ok = false;
+                break;
+            }
+            $Check = \ord($In[$P + 7]) & 0x0F;
+            $CheckSize = $Check === 0 ? 0 : 4 << \intdiv($Check - 1, 3);
+            $P += 12;
+            while (true) {
+                if ($P >= $Len) {
+                    $Ok = false;
+                    break 2;
+                }
+                if ($In[$P] === "\0") {
+                    /** The index, which follows the last block. Skip it, and the stream footer. */
+                    $Start = $P++;
+                    $Records = self::xzNumber($In, $P);
+                    if ($Records < 0 || $Records > $Len) {
+                        $Ok = false;
+                        break 2;
+                    }
+                    for ($I = 0; $I < $Records * 2; $I++) {
+                        if (self::xzNumber($In, $P) < 0) {
+                            $Ok = false;
+                            break 3;
+                        }
+                    }
+                    $P = $Start + ((($P - $Start) + 3) & ~3) + 4 + 12;
+                    break;
+                }
+                if (++$Blocks > self::MAX_XZ_BLOCKS) {
+                    $Ok = false;
+                    $this->Truncated = true;
+                    break 2;
+                }
+
+                /** The block header. */
+                $HeaderSize = (\ord($In[$P]) + 1) * 4;
+                if ($P + $HeaderSize > $Len || $HeaderSize < 8) {
+                    $Ok = false;
+                    break 2;
+                }
+                $Header = \substr($In, $P, $HeaderSize);
+                $Flags = \ord($Header[1]);
+                $Q = 2;
+                if (($Flags & 0x3C) !== 0) {
+                    $Ok = false;
+                    break 2;
+                }
+                if (($Flags & 0x40) !== 0 && self::xzNumber($Header, $Q) < 0) {
+                    $Ok = false;
+                    break 2;
+                }
+                if (($Flags & 0x80) !== 0 && self::xzNumber($Header, $Q) < 0) {
+                    $Ok = false;
+                    break 2;
+                }
+                $Filters = [];
+                for ($I = 0, $Count = ($Flags & 3) + 1; $I < $Count; $I++) {
+                    $Id = self::xzNumber($Header, $Q);
+                    $PropSize = self::xzNumber($Header, $Q);
+                    if ($Id < 0 || $PropSize < 0 || $Q + $PropSize > $HeaderSize - 4) {
+                        $Ok = false;
+                        break 3;
+                    }
+                    $Filters[] = [$Id, \substr($Header, $Q, $PropSize)];
+                    $Q += $PropSize;
+                }
+                if ($Filters[$Count - 1][0] !== 0x21 || $Filters[$Count - 1][1] === '') {
+                    $Ok = false;
+                    break 2;
+                }
+                $P += $HeaderSize;
+
+                /** Anything that can't be reversed leaves the rest of the data unexposed. */
+                $Chain = [];
+                foreach (\array_slice($Filters, 0, -1) as $Filter) {
+                    $Method = [0x03 => 'delta', 0x04 => 'x86', 0x05 => 'powerPc', 0x07 => 'arm', 0x08 => 'armThumb', 0x09 => 'sparc', 0x0A => 'arm64'][$Filter[0]] ?? null;
+                    if ($Method === null) {
+                        $this->Truncated = true;
+                        $Ok = false;
+                        break 3;
+                    }
+                    $Chain[] = [$Method, $Filter[0] === 0x03 ? \ord($Filter[1][0] ?? "\0") + 1 : 0];
+                }
+
+                /** The block's data. */
+                $Room = $Max - \strlen($Out);
+                if ($this->TimeLeft <= 0.0) {
+                    $this->Truncated = true;
+                    $Ok = false;
+                    break 2;
+                }
+                $Started = \microtime(true);
+                $Decoder = new LzmaDecoder($Room, $Started + $this->TimeLeft);
+                $Block = $Decoder->decodeLzma2($In, $P);
+                $this->TimeLeft -= \microtime(true) - $Started;
+                foreach (\array_reverse($Chain) as $Step) {
+                    $Block = $Step[0] === 'delta' ? CodecFilters::delta($Block, $Step[1]) : CodecFilters::{$Step[0]}($Block);
+                }
+                $Out .= $Block;
+                if ($Decoder->Truncated) {
+                    $this->Truncated = true;
+                }
+                if ($Decoder->Truncated || $Decoder->Corrupt || $Decoder->Consumed < 1) {
+                    if ($Decoder->Corrupt) {
+                        $this->Truncated = true;
+                    }
+                    $Ok = false;
+                    break 2;
+                }
+                $P += (($Decoder->Consumed + 3) & ~3) + $CheckSize;
+            }
+
+            /** Streams can be followed by padding (null bytes in multiples of four), and then by another stream. */
+            while ($P + 4 <= $Len && \substr($In, $P, 4) === "\0\0\0\0") {
+                $P += 4;
+            }
+        }
+        if ($Out === '') {
+            return 2;
+        }
+
+        /** If we stopped early, then what came after the point where we stopped wasn't exposed. */
+        if (!$Ok) {
+            $this->Truncated = true;
+        }
+        $this->Data = $Out;
+        return 0;
     }
 
     /**

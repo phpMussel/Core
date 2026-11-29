@@ -3239,17 +3239,20 @@ class Scanner
                     $Processed++;
 
                     /** Encryption guard. */
-                    if ($ArchiveObject->EntryIsEncrypted() && !$this->Loader->Configuration['files']['block_encrypted_archives']) {
-                        /** Not blocking it, but the encrypted content can't be scanned. */
-                        $this->markPartial($ItemRef, 'encrypted');
-                    } elseif ($ArchiveObject->EntryIsEncrypted()) {
-                        $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
-                            $this->Loader->L10N->getString('grammar_brackets'),
-                            $this->Loader->L10N->getString('response.Detected encrypted archive'),
-                            $ItemRef
-                        ), -4, $ScanDepth);
-                        unset($ArchiveObject, $Pointer, $PointerObject);
-                        return;
+                    if ($ArchiveObject->EntryIsEncrypted()) {
+                        if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
+                            /** Blocking encrypted archives. */
+                            $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
+                                $this->Loader->L10N->getString('grammar_brackets'),
+                                $this->Loader->L10N->getString('response.Detected encrypted archive'),
+                                $ItemRef
+                            ), -4, $ScanDepth);
+                            unset($ArchiveObject, $Pointer, $PointerObject);
+                            return;
+                        } else {
+                            /** Not blocking it, but the encrypted content can't be scanned. */
+                            $this->markPartial($ItemRef, 'encrypted');
+                        }
                     }
 
                     /** Fetch and prepare filename. */
@@ -3270,11 +3273,11 @@ class Scanner
                     $InternalCRC = $ArchiveObject->EntryCRC();
                     $ThisItemRef = $ItemRef . '→' . \preg_replace(['~[\x00-\x1F]~', '~^[\\\\/]~'], '', $Filename);
 
-                    /** Verify filesize, integrity, etc. Exit early in case of problems. */
-                    if ($Filesize !== \strlen($Content) || (
+                    /** Verify filesize, integrity, etc (assuming it isn't encrypted). Exit early in case of problems. */
+                    if (!$ArchiveObject->EntryIsEncrypted() && ($Filesize !== \strlen($Content) || (
                         $InternalCRC &&
                         \preg_replace('~^0+~', '', $DataCRC32) !== \preg_replace('~^0+~', '', $InternalCRC)
-                    )) {
+                    ))) {
                         $this->atHit($Hash, $Filesize, $ThisItemRef, \sprintf(
                             $this->Loader->L10N->getString('grammar_exclamation_mark'),
                             \sprintf(

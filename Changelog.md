@@ -220,6 +220,7 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 #### Bugs fixed.
 - [2026.11.29]: CRC integrity checks and filesize checks were performed for all archive entries, but could never succeed when encrypted; Checks are now skipped for encrypted entries.
 - [2026.11.29]: The "failed to access" atHit call cited an incorrect Code integer; Fixed.
+- [2026.11.29]: The "too many URLs" and "too many files in the archive" atHit calls cited incorrect Code integers; Fixed.
 
 #### Other changes.
 - [2026.11.27]: Decompression limits for PDF and OLE content are now configurable (`max_decompressed_entry_size` and `max_decompressed_total_size`).

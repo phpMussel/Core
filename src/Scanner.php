@@ -2648,7 +2648,7 @@ class Scanner
                             $this->atHit($sha256, $StringLength, $OriginalFilename, \sprintf(
                                 $this->Loader->L10N->getString('grammar_exclamation_mark'),
                                 $this->Loader->L10N->getString('response.Too many URLs')
-                            ), 2, $Depth);
+                            ), -5, $Depth);
                         }
                         break;
                     }
@@ -3221,7 +3221,7 @@ class Scanner
                                 $this->Loader->L10N->getString('response.Too many files in the archive'),
                                 $ItemRef
                             )
-                        ), 2, $ScanDepth);
+                        ), -5, $ScanDepth);
                         unset($ArchiveObject, $Pointer, $PointerObject);
                         return;
                     }

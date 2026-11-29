@@ -188,8 +188,8 @@ class Scanner
      *      ├── -3 = Indicates that signatures files required for scanning the
      *      │        target were missing or unavailable, so the target couldn't
      *      │        be scanned.
-     *      ├── -2 = Indicates that corrupt data was detected during the scan and
-     *      │        thus the scan failed to complete.
+     *      ├── -2 = Indicates the scan was aborted because of a corrupted hash
+     *      │        cache entry.
      *      ├── -1 = Indicates that extensions required for scanning the target
      *      │        were missing or unavailable, so the target couldn't be
      *      │        scanned.
@@ -202,9 +202,10 @@ class Scanner
      *      │        partial scans, so other flags should be checked in
      *      │        conjunction with the integer when this is important.
      *      └────2 = Indicates the scan target was scanned and problems were
-     *               found (e.g., viruses or something similarly dangerous), or
-     *               the scan target was blacklisted and so scanning wasn't
-     *               necessary (i.e., it could be blocked outright).
+     *               found (e.g., viruses, untrusted data in the scan target,
+     *               or something similarly dangerous), or the scan target was
+     *               blacklisted and so scanning wasn't necessary (i.e., it
+     *               could be blocked outright).
      *      2 = A boolean.
      *      ├───True  = Problems were detected (scan target is bad/dangerous).
      *      └───False = Problems were not detected (scan target is probably
@@ -966,7 +967,7 @@ class Scanner
                 $this->atHit('', -1, \preg_replace(['~[\x00-\x1F]~', '~^[\\\\/]~'], '', $Files), \sprintf(
                     $this->Loader->L10N->getString('grammar_exclamation_mark'),
                     \sprintf($this->Loader->L10N->getString('response.Failed to access %s'), $OriginalFilename)
-                ), -5, $Depth);
+                ), 0, $Depth);
             }
             try {
                 $Dir = $this->directoryRecursiveList($Files);
@@ -1559,7 +1560,7 @@ class Scanner
 
         /** Process the switch file. */
         if (!isset($this->Loader->InstanceCache['switch.dat'])) {
-            $this->Loader->InstanceCache['switch.dat'] = $this->Loader->readFileAsArray($this->AssetsPath . 'switch.dat', FILE_IGNORE_NEW_LINES);
+            $this->Loader->InstanceCache['switch.dat'] = $this->Loader->readFileAsArray($this->AssetsPath . 'switch.dat', \FILE_IGNORE_NEW_LINES);
         }
         foreach ($this->Loader->InstanceCache['switch.dat'] as $ThisRule) {
             if ($ThisRule === '' || \substr($ThisRule, 0, 1) === '#') {
@@ -2056,11 +2057,7 @@ class Scanner
                     if (!$this->Loader->Configuration['signatures']['fail_silently']) {
                         $this->atHit($sha256, $StringLength, $OriginalFilename, \sprintf(
                             $this->Loader->L10N->getString('grammar_exclamation_mark'),
-                            \sprintf(
-                                $this->Loader->L10N->getString('grammar_brackets'),
-                                $this->Loader->L10N->getString('response.Signature file missing'),
-                                $SigFile
-                            )
+                            \sprintf($this->Loader->L10N->getString('grammar_brackets'), $this->Loader->L10N->getString('response.Signature file missing'), $SigFile)
                         ), -3, $Depth);
                         return;
                     }
@@ -2439,7 +2436,7 @@ class Scanner
                     continue;
                 }
                 if (!isset($this->Loader->InstanceCache[$SigFile])) {
-                    $this->Loader->InstanceCache[$SigFile] = $this->Loader->readFileAsArray($this->Loader->SignaturesPath . $SigFile, FILE_IGNORE_NEW_LINES);
+                    $this->Loader->InstanceCache[$SigFile] = $this->Loader->readFileAsArray($this->Loader->SignaturesPath . $SigFile, \FILE_IGNORE_NEW_LINES);
                 }
 
                 /** Fire event: "beforeSigFile". */
@@ -2450,11 +2447,7 @@ class Scanner
                     if (!$this->Loader->Configuration['signatures']['fail_silently']) {
                         $this->atHit($sha256, $StringLength, $OriginalFilename, \sprintf(
                             $this->Loader->L10N->getString('grammar_exclamation_mark'),
-                            \sprintf(
-                                $this->Loader->L10N->getString('grammar_brackets'),
-                                $this->Loader->L10N->getString('response.Signature file missing'),
-                                $SigFile
-                            )
+                            \sprintf($this->Loader->L10N->getString('grammar_brackets'), $this->Loader->L10N->getString('response.Signature file missing'), $SigFile)
                         ), -3, $Depth);
                         return;
                     }
@@ -3081,9 +3074,9 @@ class Scanner
              * Encryption guard.
              * @link https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
              */
-            if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
-                $Bits = $this->explodeBits(\substr($Data, 6, 1));
-                if ($Bits !== '' && \substr($Bits, 7, 1) === '1') {
+            $Bits = $this->explodeBits(\substr($Data, 6, 1));
+            if ($Bits !== '' && \substr($Bits, 7, 1) === '1') {
+                if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
                     $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
                         $this->Loader->L10N->getString('grammar_exclamation_mark'),
                         \sprintf(
@@ -3093,10 +3086,7 @@ class Scanner
                         )
                     ), -4, $ScanDepth);
                     return;
-                }
-            } else {
-                $Bits = $this->explodeBits(\substr($Data, 6, 1));
-                if ($Bits !== '' && \substr($Bits, 7, 1) === '1') {
+                } else {
                     $this->markPartial($ItemRef, 'encrypted');
                 }
             }

@@ -236,3 +236,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.29]: Encrypted content that isn't blocked (an encrypted zip, a password-protected OOXML document, an encrypted PDF) now marks the scan as partial (reason `encrypted`).
 - [2026.11.29]: The decoded content of PDF object streams is now exposed to signatures as `PDFObjectStream`.
 - [2026.11.29]: Payloads of embedded objects in OLE files (e.g., files embedded in Word or Excel documents) are now exposed to the scanner.
+- [2026.11.29]: Added an LZMA/LZMA2 decoder and BCJ/Delta filter reversal (pure PHP, size and time limited).

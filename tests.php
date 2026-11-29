@@ -435,6 +435,47 @@ if ($Whitelisted === [1] || $Blacklisted !== [1]) {
     exit(25);
 }
 
+// Test the LZMA2 decoder directly (including limits, a deadline, and damaged data).
+$Lzma2 = file_get_contents($TestsPath . 'lzma2_sample.lzma2');
+$Decoder = new \phpMussel\Core\LzmaDecoder(1 << 24);
+$Decoded = $Decoder->decodeLzma2($Lzma2);
+$Capped = new \phpMussel\Core\LzmaDecoder(5000);
+$Late = new \phpMussel\Core\LzmaDecoder(1 << 24, microtime(true) - 1);
+$LateOut = $Late->decodeLzma2($Lzma2);
+$Damaged = new \phpMussel\Core\LzmaDecoder(1 << 24);
+$DamagedOut = $Damaged->decodeLzma2(substr($Lzma2, 0, 20000));
+if (
+    hash('sha256', $Decoded) !== '77a615d9b450124624c4c13b1d27820da66aa16997ee61b45152455349c9a894' ||
+    $Decoder->Truncated || $Decoder->Corrupt ||
+    strlen($Capped->decodeLzma2($Lzma2)) !== 5000 || !$Capped->Truncated ||
+    !$Late->Truncated || strlen($LateOut) >= strlen($Decoded) ||
+    !$Damaged->Corrupt || strlen($DamagedOut) >= strlen($Decoded) || strncmp($DamagedOut, $Decoded, strlen($DamagedOut)) !== 0
+) {
+    echo 'The LZMA decoder didn\'t behave as expected.' . PHP_EOL;
+    exit(26);
+}
+
+// Test that the filters reverse what the xz/7z filters (from liblzma) did.
+$Vectors = [
+    'x86' => ['6KptPAD5pE3pI2kaAKuhuOgnZGX/xpd66WCsJwDPEBfoRwcR/70SBenYzmb/maWM6E//6v+HFErprurMAERy/ej34cMAmRAP6ZXQOP/0NIXoMWSJ/wI5XHqs1EaTZ53H', '6KVtPAD5pE3pFmkaAKuhuOgSZGX/xpd66UOsJwDPEBfoIgcR/70SBemrzmb/maWM6Br/6v+HFErpcerMAERy/eiy4cMAmRAP6UjQOP/0NIXo3GOJ/wI5XHqs1EaTZ53H'],
+    'arm' => ['FJrY6wC5q+gWsLzr/6GGkhjHdOv/it/hGqXP6wBqGdkcqOTrALEkgh658+sAXvhpIKN56/9TUpkitcfrANVYbiQkjev/TkwpJqW06//LG04ownjrAAwG0IjOIcworREL', 'EprY6wC5q+gSsLzr/6GGkhLHdOv/it/hEqXP6wBqGdkSqOTrALEkghK58+sAXvhpEqN56/9TUpkStcfrANVYbhIkjev/TkwpEqW06//LG04SwnjrAAwG0IjOIcworREL'],
+    'armThumb' => ['/fLk/EdOs3HP9Mb6h5PtItbyDfi6zrJhF/dZ+eNqOfbG8b/45ozQVNX3zPqMzmcCQ/Mc/TrUdwvN94r8775oK1/1n/17jqPIMfIP/kx/21yV8HH/O1hTSr7sSpLBsNsY', '/fLi/EdOs3HP9MD6h5PtItbyA/i6zrJhF/dL+eNqOfbG8a345ozQVNX3tvqMzmcCQ/MC/TrUdwvN92z8775oK1/1ff17jqPIMfLp/Ux/21yV8Ef/O1hTSr7sSpLBsNsY'],
+    'powerPc' => ['Sbh3cT3hU/tJdw097CaIbEmyofnPCTo1SRUWNQXgMA9K8ewtMDcmDkj9s+WN+S0rSvh0yb2KRK1KeXsxh9dOJkm6RNkM7HcKSbvV0ZpknH1JiSnlwE7CPx5uSVKQG2X/', 'Sbh3cT3hU/tJdw017CaIbEmyoenPCTo1SRUWHQXgMA9K8ewNMDcmDkj9s72N+S0rSvh0mb2KRK1KeXr5h9dOJkm6RJkM7HcKSbvViZpknH1JiSmVwE7CPx5uSVKQG2X/'],
+    'sparc' => ['QB8bCcVMTR9AArjXb2B8h0A6+06UPRfGQDc2BbBGyWhADtCuQh3X/H/VRD2jm056f+CnP92t6j1AIFZ+O44eaUAx741bQnAJQCoUSh8j1Wt/2omFm1SjP9lXvqUsManj', 'QB8bCcVMTR9AArjVb2B8h0A6+0qUPRfGQDc1/7BGyWhADtCmQh3X/H/VRDOjm056f+CnM92t6j1AIFZwO44eaUAx731bQnAJQCoUOB8j1Wt/2olxm1SjP9lXvqUsManj'],
+    'arm64' => ['qir+ldBlupBxRv+Q1gqW/R5z/5CBhShnOSD+lezMpOYO4P+QCc5qp64tALDBpnXKV2kBkMNhpr74a/+U7aiJfhdp/pX828gXpYcBlA3w/jX9vf+wzcOx3+CRgpLiylbm', 'qir+ldBlupBxRv+Q1gqW/R5z/5CBhShnMyD+lezMpOYO4P+QCc5qp64tALDBpnXKV2kBkMNhpr7qa/+U7aiJfgdp/pX828gXk4cBlA3w/jX9vf+wzcOx3+CRgpLiylbm'],
+];
+foreach ($Vectors as $Filter => $Pair) {
+    if (\phpMussel\Core\CodecFilters::$Filter(base64_decode($Pair[0])) !== base64_decode($Pair[1])) {
+        echo 'The ' . $Filter . ' filter didn\'t reverse its data as expected.' . PHP_EOL;
+        exit(31);
+    }
+}
+$Delta = \phpMussel\Core\CodecFilters::delta("\x01\x01\x01\x01\x01\x01", 2);
+if ($Delta !== "\x01\x01\x02\x02\x03\x03" || \phpMussel\Core\CodecFilters::delta('ab', 5) !== 'ab') {
+    echo 'The delta filter didn\'t reverse its data as expected.' . PHP_EOL;
+    exit(32);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

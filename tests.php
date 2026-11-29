@@ -476,6 +476,103 @@ if ($Delta !== "\x01\x01\x02\x02\x03\x03" || \phpMussel\Core\CodecFilters::delta
     exit(32);
 }
 
+// Test the 7z handler (solid LZMA2 and filters; plain headers with LZMA, Deflate and Copy; encryption).
+$SevenZip = function (string $File, int $Entry = 0, int $Total = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\SevenZipHandler(file_get_contents($TestsPath . $File), $Entry, $Total);
+    $Found = [];
+    while ($Handler->EntryNext()) {
+        $Found[] = [
+            $Handler->EntryName(),
+            $Handler->EntryIsDirectory(),
+            $Handler->EntryIsEncrypted(),
+            substr(hash('sha256', $Handler->EntryRead()), 0, 12),
+            $Handler->EntryActualSize(),
+            $Handler->EntryCRC()
+        ];
+    }
+    return [$Handler->ErrorState, $Handler->Truncated, $Found];
+};
+$Expect = [
+    ['docs', true, false, 'e3b0c44298fc', 0, ''],
+    ['docs/readme.txt', false, false, '58239887ee24', 1554, 'a898ae9'],
+    ["docs/\u{e9}clair\u{1F600}.txt", false, false, '2ec6dd41b9e7', 615, '203272e3'],
+    ['empty.txt', false, false, 'e3b0c44298fc', 0, ''],
+    ['virus.txt', false, false, '8e39388e6e60', 653, '2c0f6de1'],
+    ['prog.exe', false, false, '82822416798b', 6000, '3a0c5aad'],
+    ['wave.raw', false, false, 'b29fb6dabc38', 3000, '1d7b09cc']
+];
+if (
+    $SevenZip('7z_filters.7z') !== [0, false, $Expect] ||
+    $SevenZip('7z_plain.7z') !== [0, false, $Expect] ||
+    $SevenZip('7z_encrypted.7z') !== [0, false, [['secret.txt', false, true, 'e3b0c44298fc', 0, '']]] ||
+    (new \phpMussel\Core\SevenZipHandler('Not a 7z file.'))->ErrorState !== 2
+) {
+    echo 'The 7z handler didn\'t read the archives as expected.' . PHP_EOL;
+    exit(27);
+}
+
+// Test the 7z handler's limits (a 40 MB bomb which is a few KB in size).
+$Bomb = $SevenZip('7z_bomb.7z', 0, 1048576);
+$BombSizes = array_column($Bomb[2], 4);
+$Capped = $SevenZip('7z_filters.7z', 1000);
+if (
+    $Bomb[0] !== 0 || !$Bomb[1] ||
+    array_sum($BombSizes) > 1048576 ||
+    !$Capped[1] ||
+    max(array_column($Capped[2], 4)) !== 1000 ||
+    in_array($Capped[2][5][5], [''], true) === false
+) {
+    echo 'The 7z handler didn\'t enforce its limits as expected.' . PHP_EOL;
+    exit(28);
+}
+
+// Test that damaged 7z archives never cause errors (every truncation, and byte changes throughout).
+$Original = file_get_contents($TestsPath . '7z_filters.7z');
+$Length = strlen($Original);
+mt_srand(7);
+for ($Try = 0; $Try < $Length + 400; $Try++) {
+    $Copy = $Try < $Length ? substr($Original, 0, $Try) : $Original;
+    if ($Try >= $Length) {
+        $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+        $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+    }
+    try {
+        $Handler = new \phpMussel\Core\SevenZipHandler($Copy, 100000, 1000000);
+        while ($Handler->EntryNext()) {
+            $Handler->EntryName();
+            $Handler->EntryIsEncrypted();
+            $Handler->EntryRead();
+            $Handler->EntryCRC();
+        }
+    } catch (\Throwable $Error) {
+        echo 'The 7z handler failed on damaged data: ' . $Error->getMessage() . PHP_EOL;
+        exit(29);
+    }
+}
+unset($Copy, $Original, $Handler);
+
+// Test scanning 7z archives (contents are scanned; encrypted archives are blocked or noted as partial).
+$Scanner->scan($TestsPath . '7z_filters.7z', 1);
+$Found = implode(' ', $Loader->ScanResultsText);
+$Original = $Loader->Configuration['files']['block_encrypted_archives'];
+$Loader->Configuration['files']['block_encrypted_archives'] = false;
+$Scanner->scan($TestsPath . '7z_encrypted.7z', 1);
+$NotBlocked = [array_values($Loader->ScanResultsPartial), implode(' ', $Loader->ScanResultsText)];
+$Loader->Configuration['files']['block_encrypted_archives'] = true;
+$Scanner->scan($TestsPath . '7z_encrypted.7z', 1);
+$Blocked = implode(' ', $Loader->ScanResultsText);
+$Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+if (
+    strpos($Found, 'phpMussel-Testfile.General.Standard') === false ||
+    $NotBlocked[0] !== [['encrypted']] ||
+    strpos($NotBlocked[1], 'encrypted') !== false ||
+    strpos($Blocked, 'phpMussel-Testfile') !== false ||
+    stripos($Blocked, 'encrypted') === false
+) {
+    echo 'The scanner didn\'t scan 7z archives as expected.' . PHP_EOL;
+    exit(30);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

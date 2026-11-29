@@ -3055,6 +3055,10 @@ class Scanner
             $Handler = 'OleHandler';
             $ConType = 'OleFile';
             $this->Loader->InstanceCache['container'] = 'olefile';
+        } elseif (\substr($Data, 0, 6) === SevenZipHandler::SIGNATURE) {
+            $Handler = 'SevenZipHandler';
+            $ConType = '7zFile';
+            $this->Loader->InstanceCache['container'] = '7zfile';
         }
 
         /** Not an archive. Exit early. */
@@ -3188,6 +3192,32 @@ class Scanner
                 $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
                 $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
             );
+        }
+
+        /** Handle 7z archives. */
+        if ($Handler === 'SevenZipHandler') {
+            /** SevenZipHandler can work with data directly. */
+            $ArchiveObject = new SevenZipHandler(
+                $Data,
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
+            );
+
+            /** Encryption guard (for archives with encrypted headers, which don't have any entries to check). */
+            if ($ArchiveObject->ErrorState === 0 && $ArchiveObject->EntryIsEncrypted()) {
+                if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
+                    $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
+                        $this->Loader->L10N->getString('grammar_exclamation_mark'),
+                        \sprintf(
+                            $this->Loader->L10N->getString('grammar_brackets'),
+                            $this->Loader->L10N->getString('response.Detected encrypted archive'),
+                            $ItemRef
+                        )
+                    ), -4, $ScanDepth);
+                    return;
+                }
+                $this->markPartial($ItemRef, 'encrypted');
+            }
         }
 
         /** Archive object has been instantiated. Let's proceed. */

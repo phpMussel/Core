@@ -237,3 +237,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.29]: The decoded content of PDF object streams is now exposed to signatures as `PDFObjectStream`.
 - [2026.11.29]: Payloads of embedded objects in OLE files (e.g., files embedded in Word or Excel documents) are now exposed to the scanner.
 - [2026.11.29]: Added an LZMA/LZMA2 decoder and BCJ/Delta filter reversal (pure PHP, size and time limited).
+- [2026.11.29]: Added 7z archive support. Contents of 7z archives (LZMA, LZMA2, Deflate and Copy, with BCJ and Delta filters) are now scanned; encrypted 7z archives are blocked or marked as partial, as with other archive types.

@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Pdf handler (last modified: 2026.11.28).
+ * This file: Pdf handler (last modified: 2026.11.29).
  */
 
 namespace phpMussel\Core;
@@ -542,6 +542,22 @@ class PdfHandler extends ArchiveHandler
                 ($Record['Value'][1]['Type'] ?? null) === ['n', 'EmbeddedFile']
             ) {
                 $this->addStream($D, $K, 'PDFStream', $Used);
+            }
+        }
+
+        /**
+         * Object streams. Compression hides what they contain (such as /Launch or
+         * /OpenAction actions) from signatures, so expose what they decode to.
+         */
+        if (!$this->Encrypted) {
+            foreach ($this->Records as $K => $Record) {
+                if (
+                    $Record['Start'] >= 0 &&
+                    $Record['Value'][0] === 'd' &&
+                    ($Record['Value'][1]['Type'] ?? null) === ['n', 'ObjStm']
+                ) {
+                    $this->addStream($D, $K, 'PDFObjectStream', $Used);
+                }
             }
         }
     }

@@ -368,6 +368,29 @@ if (
     exit(22);
 }
 
+// Test that the content of object streams is exposed (compression hides it from signatures otherwise).
+$Objects = "<</S/Launch/F(cmd.exe)>> <</Type/Catalog/OpenAction 5 0 R>>";
+$Header = "5 0 6 " . strlen("<</S/Launch/F(cmd.exe)>> ");
+$Stream = gzcompress($Header . " " . $Objects);
+$Pdf = "%PDF-1.5\r7 0 obj\r<</Type/ObjStm/N 2/First " . (strlen($Header) + 1) . "/Filter/FlateDecode/Length " . strlen($Stream) . ">>\rstream\r" .
+    $Stream . "\rendstream\rendobj\r";
+$Handler = new \phpMussel\Core\PdfHandler($Pdf);
+$Found = [];
+while ($Handler->EntryNext()) {
+    $Found[$Handler->EntryName()] = $Handler->EntryRead();
+}
+if (
+    $Handler->ErrorState !== 0 ||
+    count($Found) !== 1 ||
+    !isset($Found['PDFObjectStream']) ||
+    strpos($Found['PDFObjectStream'], '/Launch') === false ||
+    strpos($Found['PDFObjectStream'], '/OpenAction') === false ||
+    strpos($Pdf, '/Launch') !== false
+) {
+    echo 'The PDF handler didn\'t expose the content of object streams as expected.' . PHP_EOL;
+    exit(23);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

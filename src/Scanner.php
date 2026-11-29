@@ -874,7 +874,7 @@ class Scanner
      * could be checked". Doesn't change the scan results themselves.
      *
      * @param string $ItemRef The reference to the item (as used for the scan results).
-     * @param string $Reason Why ("scannable_threshold", "decompression_limit" or "archive_limit").
+     * @param string $Reason Why ("scannable_threshold", "decompression_limit", "archive_limit" or "encrypted").
      * @return void
      */
     private function markPartial(string $ItemRef, string $Reason): void
@@ -3094,6 +3094,11 @@ class Scanner
                     ), -4, $ScanDepth);
                     return;
                 }
+            } else {
+                $Bits = $this->explodeBits(\substr($Data, 6, 1));
+                if ($Bits !== '' && \substr($Bits, 7, 1) === '1') {
+                    $this->markPartial($ItemRef, 'encrypted');
+                }
             }
 
             /** Guard. */
@@ -3202,6 +3207,11 @@ class Scanner
                 /** Used to count the number of entries processed. */
                 $Processed = 0;
 
+                /** Documents declare encryption as a whole (their contents can't be scanned if it isn't blocked). */
+                if (($Handler === 'PdfHandler' || $Handler === 'OleHandler') && $ArchiveObject->EntryIsEncrypted()) {
+                    $this->markPartial($ItemRef, 'encrypted');
+                }
+
                 /** Iterate through the archive's contents. */
                 while ($ArchiveObject->EntryNext()) {
                     /** Skip directories (useless for scanning here). */
@@ -3229,7 +3239,10 @@ class Scanner
                     $Processed++;
 
                     /** Encryption guard. */
-                    if ($this->Loader->Configuration['files']['block_encrypted_archives'] && $ArchiveObject->EntryIsEncrypted()) {
+                    if ($ArchiveObject->EntryIsEncrypted() && !$this->Loader->Configuration['files']['block_encrypted_archives']) {
+                        /** Not blocking it, but the encrypted content can't be scanned. */
+                        $this->markPartial($ItemRef, 'encrypted');
+                    } elseif ($ArchiveObject->EntryIsEncrypted()) {
                         $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
                             $this->Loader->L10N->getString('grammar_brackets'),
                             $this->Loader->L10N->getString('response.Detected encrypted archive'),

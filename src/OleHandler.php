@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: OLE handler (last modified: 2026.11.28).
+ * This file: OLE handler (last modified: 2026.11.29).
  */
 
 namespace phpMussel\Core;
@@ -64,6 +64,9 @@ class OleHandler extends ArchiveHandler
 
     /** @var int The entry pointer. */
     private $Cursor = -1;
+
+    /** @var bool Whether the file declares that its contents are encrypted. */
+    private $Encrypted = false;
 
     /** @var int Running total of exposed data. */
     private $Total = 0;
@@ -184,11 +187,11 @@ class OleHandler extends ArchiveHandler
     /**
      * Return whether the entry at the current entry pointer is encrypted.
      *
-     * @return false Encrypted content can't be told apart from other content here.
+     * @return bool True if the file declares that its contents are encrypted (as password-protected OOXML documents do).
      */
     public function EntryIsEncrypted(): bool
     {
-        return false;
+        return $this->Encrypted;
     }
 
     /**
@@ -347,6 +350,9 @@ class OleHandler extends ArchiveHandler
             for ($J = 0; $J + 1 < $NameLen; $J += 2) {
                 $Lo = \ord($Raw[$J]);
                 $Name .= (\ord($Raw[$J + 1]) === 0 && $Lo > 0) ? \chr($Lo) : '_';
+            }
+            if ($Name === 'EncryptedPackage' && \ord($E[66]) === 2) {
+                $this->Encrypted = true;
             }
             $this->Directory[$I] = [
                 'Name' => $Name,

@@ -336,6 +336,38 @@ if (
     exit(19);
 }
 
+// Test that encrypted content is reported as partial when encrypted archives aren't being blocked.
+$Handler = new \phpMussel\Core\OleHandler(file_get_contents($TestsPath . 'ole_encrypted.ole'));
+if ($Handler->ErrorState !== 0 || !$Handler->EntryIsEncrypted() || (new \phpMussel\Core\OleHandler($Fixture))->EntryIsEncrypted()) {
+    echo 'The OLE handler didn\'t report encryption as expected.' . PHP_EOL;
+    exit(20);
+}
+$Pdf = "%PDF-1.5\r1 0 obj\r<</Type/Catalog>>\rendobj\rtrailer\r<</Root 1 0 R/Encrypt 5 0 R>>\r";
+$Handler = new \phpMussel\Core\PdfHandler($Pdf);
+if (!$Handler->EntryIsEncrypted()) {
+    echo 'The PDF handler didn\'t report encryption as expected.' . PHP_EOL;
+    exit(21);
+}
+$Original = $Loader->Configuration['files']['block_encrypted_archives'];
+$Loader->Configuration['files']['block_encrypted_archives'] = false;
+$Reasons = [];
+foreach (['samples/encrypted.zip', 'ole_encrypted.ole', 'samples/hello.txt'] as $Target) {
+    $Scanner->scan($TestsPath . $Target, 1);
+    $Reasons[$Target] = array_values($Loader->ScanResultsPartial);
+}
+/** Encrypted OLE files aren't blocked as encrypted archives (yet), so they must be marked as partial either way. */
+$Loader->Configuration['files']['block_encrypted_archives'] = true;
+$Scanner->scan($TestsPath . 'ole_encrypted.ole', 1);
+$Blocked = $Loader->ScanResultsPartial;
+$Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+if (
+    $Reasons !== ['samples/encrypted.zip' => [['encrypted']], 'ole_encrypted.ole' => [['encrypted']], 'samples/hello.txt' => []] ||
+    count($Blocked) !== 1
+) {
+    echo 'The scanner didn\'t record encrypted content as partial as expected.' . PHP_EOL;
+    exit(22);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

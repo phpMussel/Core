@@ -3408,6 +3408,8 @@ class Scanner
      */
     private function fetchExtension(string $OriginalFilename): array
     {
+        /** Extensions belong to the file name, not to any directory names preceding it in its path. */
+        $OriginalFilename = (string)\preg_replace('~^.*[\\\\/]~s', '', $OriginalFilename);
         $decPos = \strrpos($OriginalFilename, '.');
         $OriginalFilenameLen = \strlen($OriginalFilename);
         if ($decPos === false || $decPos === ($OriginalFilenameLen - 1)) {

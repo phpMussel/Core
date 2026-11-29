@@ -413,6 +413,28 @@ if (
     exit(24);
 }
 
+// Test that file extensions come from the file name only (and not from any directory names in its path).
+$Tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_ext_' . bin2hex(random_bytes(4));
+mkdir($Tmp . DIRECTORY_SEPARATOR . 'x.png', 0777, true);
+mkdir($Tmp . DIRECTORY_SEPARATOR . 'x.exe', 0777, true);
+copy($Samples . '/general_standard_testfile.txt', $Tmp . '/x.png/payload');
+copy($Samples . '/hello.txt', $Tmp . '/x.exe/hello');
+$Lists = [$Loader->Configuration['files']['filetype_whitelist'], $Loader->Configuration['files']['filetype_blacklist']];
+$Loader->Configuration['files']['filetype_whitelist'] = 'png*';
+$Loader->Configuration['files']['filetype_blacklist'] = 'exe*';
+$Whitelisted = array_values($Scanner->scan($Tmp . '/x.png/payload', 1));
+$Blacklisted = array_values($Scanner->scan($Tmp . '/x.exe/hello', 1));
+[$Loader->Configuration['files']['filetype_whitelist'], $Loader->Configuration['files']['filetype_blacklist']] = $Lists;
+unlink($Tmp . '/x.png/payload');
+unlink($Tmp . '/x.exe/hello');
+rmdir($Tmp . '/x.png');
+rmdir($Tmp . '/x.exe');
+rmdir($Tmp);
+if ($Whitelisted === [1] || $Blacklisted !== [1]) {
+    echo 'Directory names in a file\'s path affected how its extension was determined.' . PHP_EOL;
+    exit(25);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

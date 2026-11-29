@@ -216,6 +216,7 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 
 #### Security.
 - [2026.11.27]: Fixed a bug where scan targets named `.gz` (with no other extension) were skipped without being scanned if `filetype_whitelist` was empty.
+- [2026.11.29]: File extensions are now determined from the file name only (previously, a dot in a directory name in a file's path could be mistaken for the file's extension, affecting extension-based whitelisting, blacklisting and greylisting).
 
 #### Bugs fixed.
 - [2026.11.29]: CRC integrity checks and filesize checks were performed for all archive entries, but could never succeed when encrypted; Checks are now skipped for encrypted entries.

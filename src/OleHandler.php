@@ -413,11 +413,94 @@ class OleHandler extends ArchiveHandler
             }
         }
 
+        /** Embedded objects (in Word and Excel files, mostly, but they can turn up anywhere). */
+        $this->extractObjects($Streams);
+
         /** PowerPoint embedded objects. */
         if (isset($Streams[0]['powerpoint document'])) {
             $this->extractPowerPoint($this->streamData($Streams[0]['powerpoint document']));
         }
         return true;
+    }
+
+    /**
+     * Exposes the payloads of embedded objects (OLE 1.0 "Packager" objects, which
+     * are stored as an "\x01Ole10Native" stream, and embedded packages or documents
+     * kept in the "Package" and "CONTENTS" streams of an object's storage).
+     *
+     * @param array $Streams Each storage's streams (storage index => lowercase name => directory entry).
+     * @return void
+     */
+    private function extractObjects(array $Streams): void
+    {
+        foreach ($Streams as $Members) {
+            $Embedded = isset($Members["\x01compobj"]);
+            foreach ($Members as $Key => $Index) {
+                if ($Key === "\x01ole10native") {
+                    $Native = self::parseOle10Native($this->streamData($Index));
+                    if ($Native[1] !== '') {
+                        $this->addEntry(self::safeName($Native[0], 'Ole10Native.bin'), $Native[1], $this->Directory[$Index]['Size']);
+                    }
+                } elseif ($Embedded && ($Key === 'package' || $Key === 'contents')) {
+                    $Data = $this->streamData($Index);
+                    if ($Data !== '') {
+                        $this->addEntry($Key === 'package' ? 'Package.bin' : 'Contents.bin', $Data, $this->Directory[$Index]['Size']);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Parses the content of an "\x01Ole10Native" stream.
+     *
+     * @param string $In The stream.
+     * @return array The file name (empty if there isn't one), and the file's content.
+     */
+    public static function parseOle10Native(string $In): array
+    {
+        $Len = \strlen($In);
+        if ($Len < 8) {
+            return ['', ''];
+        }
+        $Name = '';
+        if (self::u16($In, 4) === 2) {
+            $P = 6;
+            $Label = \strpos($In, "\0", $P);
+            $Path = $Label === false ? false : \strpos($In, "\0", $Label + 1);
+            if ($Path !== false) {
+                $Name = (string)\substr($In, $P, $Label - $P);
+                $Full = (string)\substr($In, $Label + 1, $Path - $Label - 1);
+                $Name = $Full !== '' ? $Full : $Name;
+                $P = $Path + 1 + 4;
+                if ($P + 4 <= $Len) {
+                    $P += 4 + self::u32($In, $P);
+                    if ($P >= 0 && $P + 4 <= $Len) {
+                        $Size = self::u32($In, $P);
+                        if ($Size > 0 && $Size <= $Len - $P - 4) {
+                            return [$Name, \substr($In, $P + 4, $Size)];
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Not as expected. Expose everything after the size field rather than miss it. */
+        return [$Name, \substr($In, 4)];
+    }
+
+    /**
+     * Reduces a name from within a file to something safe to use as an entry name.
+     *
+     * @param string $Name The name.
+     * @param string $Default What to use if nothing usable is left.
+     * @return string The name.
+     */
+    private static function safeName(string $Name, string $Default): string
+    {
+        $Name = (string)\preg_replace('~[^A-Za-z0-9._ -]~', '_', \substr(\strrchr('/' . \str_replace('\\', '/', $Name), '/'), 1));
+        $Name = \substr(\ltrim($Name, '.'), 0, 128);
+        return $Name === '' ? $Default : $Name;
     }
 
     /**

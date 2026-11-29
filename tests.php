@@ -391,6 +391,28 @@ if (
     exit(23);
 }
 
+// Test that the payloads of embedded objects (as in Word and Excel files) are exposed.
+$Handler = new \phpMussel\Core\OleHandler(file_get_contents($TestsPath . 'ole_objectpool.ole'));
+$Found = [];
+while ($Handler->EntryNext()) {
+    $Found[$Handler->EntryName()] = $Handler->EntryRead();
+}
+ksort($Found);
+if (
+    $Handler->ErrorState !== 0 ||
+    array_keys($Found) !== ['Ole10Native.bin', 'Package.bin', 'evil.exe'] ||
+    substr($Found['evil.exe'], 0, 2) !== 'MZ' ||
+    strlen($Found['evil.exe']) !== 132 ||
+    $Found['Ole10Native.bin'] !== 'junk' ||
+    substr($Found['Package.bin'], 0, 4) !== "PK\x03\x04" ||
+    \phpMussel\Core\OleHandler::parseOle10Native('') !== ['', ''] ||
+    \phpMussel\Core\OleHandler::parseOle10Native("\xff\xff\xff\xff\x02\x00a\0b\0") !== ['b', "\x02\x00a\0b\0"] ||
+    \phpMussel\Core\OleHandler::parseOle10Native("\x20\0\0\0\x02\0..\\..\\x.exe\0\0\0\0\0\0\0\0\0\xff\xff\xff\x7f")[0] !== '..\\..\\x.exe'
+) {
+    echo 'The OLE handler didn\'t expose embedded objects as expected.' . PHP_EOL;
+    exit(24);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

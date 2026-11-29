@@ -234,3 +234,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.28]: Hooked a check for `Loader->ScanResultsPartial` into the code for returning the "no problems found" message so that it can return "no problems found, but the scan was only partial" instead when applicable, and hooked that into CLI-mode's message colour choices and output.
 - [2026.11.29]: Encrypted content that isn't blocked (an encrypted zip, a password-protected OOXML document, an encrypted PDF) now marks the scan as partial (reason `encrypted`).
 - [2026.11.29]: The decoded content of PDF object streams is now exposed to signatures as `PDFObjectStream`.
+- [2026.11.29]: Payloads of embedded objects in OLE files (e.g., files embedded in Word or Excel documents) are now exposed to the scanner.

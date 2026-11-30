@@ -647,6 +647,124 @@ if (in_array(false, $Found, true)) {
     exit(37);
 }
 
+// Test the phar handler (parsed by hand, made by PHP's own Phar class; metadata must be exposed but never unserialized).
+$Pharlike = function (string $Class, string $File, int $Entry = 0, int $Total = 0) use ($TestsPath): array {
+    $Class = '\phpMussel\Core\\' . $Class;
+    $Handler = new $Class(file_get_contents($TestsPath . $File), $Entry, $Total);
+    $Out = [];
+    while ($Handler->EntryNext()) {
+        $Content = $Handler->EntryRead($Handler->EntryActualSize());
+        $CRC = $Handler->EntryCRC();
+        $Out[] = [$Handler->EntryName(), strlen($Content), $CRC === '' ? '-' : (ltrim(hash('crc32b', $Content), '0') === ltrim($CRC, '0') ? 'ok' : 'bad')];
+    }
+    return [$Handler->ErrorState, $Handler->Truncated, $Out];
+};
+$PharPlain = $Pharlike('PharHandler', 'phar_plain.phar');
+$PharGz = $Pharlike('PharHandler', 'phar_gz.phar');
+$PharBomb = $Pharlike('PharHandler', 'phar_bomb.phar', 1048576);
+$PharTotal = $Pharlike('PharHandler', 'phar_plain.phar', 0, 300);
+$Meta = (new \phpMussel\Core\PharHandler(file_get_contents($TestsPath . 'phar_plain.phar')));
+$Meta->EntryNext();
+$Meta->EntryNext();
+if (
+    $PharPlain[0] !== 0 || $PharPlain[1] ||
+    array_column($PharPlain[2], 0) !== ['.phar/stub.php', '.phar/metadata', '.phar/metadata/hello.txt', 'hello.txt', 'src/code.php', 'virus.txt'] ||
+    array_column($PharPlain[2], 1) !== [72, 105, 25, 14, 17, 653] ||
+    array_column($PharPlain[2], 2) !== ['ok', '-', '-', 'ok', 'ok', 'ok'] ||
+    $PharGz[0] !== 0 || $PharGz[1] ||
+    array_column($PharGz[2], 1) !== [72, 105, 25, 1400, 653] ||
+    array_column($PharGz[2], 2) !== ['ok', '-', '-', 'ok', 'ok'] ||
+    $PharBomb[0] !== 0 || !$PharBomb[1] || $PharBomb[2][1][1] > 1048576 || $PharBomb[2][1][2] !== '-' ||
+    !$PharTotal[1] ||
+    $Meta->EntryName() !== '.phar/metadata' || strpos($Meta->EntryRead(), 'O:11:"ArrayObject"') === false
+) {
+    echo 'The phar handler didn\'t produce the expected results.' . PHP_EOL;
+    exit(38);
+}
+
+// Test that things that merely mention the phar token aren't mistaken for phars, and that damaged phars never cause errors.
+foreach ([
+    "<?php\necho 1;\n__HALT_COMPILER();\nSome data.",
+    "<?php\n__HALT_COMPILER(); ?>\n" . str_repeat("\xFF", 64),
+    "<?php\n__HALT_COMPILER(); ?>\n" . pack('V', 0xFFFFFFF0) . str_repeat("\0", 40),
+    "<?php\n__HALT_COMPILER(); ?>\n" . pack('VVvVVV', 14, 0xFFFFFFF, 0x1100, 0, 0xFFFFFFF, 0) . 'xxxx'
+] as $Fake) {
+    if ((new \phpMussel\Core\PharHandler($Fake))->ErrorState !== 2 || !\phpMussel\Core\PharHandler::mightBe($Fake)) {
+        echo 'A non-phar was treated as a phar.' . PHP_EOL;
+        exit(39);
+    }
+}
+mt_srand(11);
+foreach (['phar_plain.phar', 'phar_gz.phar'] as $File) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < $Length + 300; $Try++) {
+        $Copy = $Try < $Length ? substr($Original, 0, $Try) : $Original;
+        if ($Try >= $Length) {
+            for ($Flips = 0; $Flips < 3; $Flips++) {
+                $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Handler = new \phpMussel\Core\PharHandler($Copy, 100000, 1000000);
+            while ($Handler->EntryNext()) {
+                $Handler->EntryRead($Handler->EntryActualSize());
+            }
+        } catch (\Throwable $Error) {
+            echo 'The phar handler failed on damaged data: ' . $Error->getMessage() . PHP_EOL;
+            exit(40);
+        }
+    }
+}
+
+// Test the ar handler (GNU and BSD names, symbol tables, and Debian packages).
+$ArGnu = $Pharlike('ArHandler', 'ar_gnu.a');
+$ArBsd = $Pharlike('ArHandler', 'ar_bsd.a');
+$Deb = $Pharlike('ArHandler', 'deb_virus.deb');
+$ArCap = $Pharlike('ArHandler', 'ar_gnu.a', 100);
+$Arlen = strlen(file_get_contents($TestsPath . 'ar_gnu.a'));
+$ArData = file_get_contents($TestsPath . 'ar_gnu.a');
+if (
+    $ArGnu !== [0, false, [['hello.txt', 14, '-'], ['a_rather_long_member_name.txt', 15, '-'], ['virus.txt', 653, '-']]] ||
+    $ArBsd !== [0, false, [['hello world.txt', 12, '-'], ['virus.txt', 653, '-']]] ||
+    $Deb[0] !== 0 || $Deb[1] || array_column($Deb[2], 0) !== ['debian-binary', 'control.tar.xz', 'data.tar.xz'] ||
+    !$ArCap[1] || $ArCap[2][2][1] !== 100 ||
+    (new \phpMussel\Core\ArHandler('!<thin>' . "\n" . str_repeat("\0", 100)))->ErrorState !== 2 ||
+    (new \phpMussel\Core\ArHandler('Not an archive.'))->ErrorState !== 2
+) {
+    echo 'The ar handler didn\'t produce the expected results.' . PHP_EOL;
+    exit(41);
+}
+mt_srand(12);
+for ($Try = 0; $Try < $Arlen + 300; $Try++) {
+    $Copy = $Try < $Arlen ? substr($ArData, 0, $Try) : $ArData;
+    if ($Try >= $Arlen) {
+        for ($Flips = 0; $Flips < 3; $Flips++) {
+            $Copy[mt_rand(0, $Arlen - 1)] = chr(mt_rand(0, 255));
+        }
+    }
+    try {
+        $Handler = new \phpMussel\Core\ArHandler($Copy, 100000, 1000000);
+        while ($Handler->EntryNext()) {
+            $Handler->EntryRead($Handler->EntryActualSize());
+        }
+    } catch (\Throwable $Error) {
+        echo 'The ar handler failed on damaged data: ' . $Error->getMessage() . PHP_EOL;
+        exit(42);
+    }
+}
+
+// Test scanning phars, ar archives and Debian packages (what's inside is scanned).
+$Found = [];
+foreach (['phar_plain.phar', 'phar_gz.phar', 'ar_gnu.a', 'ar_bsd.a', 'deb_virus.deb'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside phars, ar archives or Debian packages as expected.' . PHP_EOL;
+    exit(43);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

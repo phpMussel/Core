@@ -3059,6 +3059,15 @@ class Scanner
             $Handler = 'SevenZipHandler';
             $ConType = '7zFile';
             $this->Loader->InstanceCache['container'] = '7zfile';
+        } elseif (\substr($Data, 0, 8) === ArHandler::SIGNATURE) {
+            $Handler = 'ArHandler';
+            $ConType = 'ArFile';
+            $this->Loader->InstanceCache['container'] = 'arfile';
+        } elseif (PharHandler::mightBe($Data)) {
+            /** Whether it's really a phar (and not just a PHP file that mentions the token) is decided by its handler. */
+            $Handler = 'PharHandler';
+            $ConType = 'PharFile';
+            $this->Loader->InstanceCache['container'] = 'pharfile';
         }
 
         /** Not an archive. Exit early. */
@@ -3217,6 +3226,30 @@ class Scanner
                     return;
                 }
                 $this->markPartial($ItemRef, 'encrypted');
+            }
+        }
+
+        /** Handle ar archives (including Debian packages). */
+        if ($Handler === 'ArHandler') {
+            /** ArHandler can work with data directly. */
+            $ArchiveObject = new ArHandler(
+                $Data,
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
+            );
+        }
+
+        /** Handle phar archives (parsed by hand; never opened with PHP's own Phar class or stream wrapper). */
+        if ($Handler === 'PharHandler') {
+            $ArchiveObject = new PharHandler(
+                $Data,
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size']),
+                $this->Loader->CachePath
+            );
+            if ($ArchiveObject->ErrorState !== 0) {
+                /** Not a phar after all. */
+                $this->Loader->InstanceCache['container'] = 'none';
             }
         }
 

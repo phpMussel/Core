@@ -3,21 +3,27 @@
 
 * text eol=lf
 *.ini text eol=crlf
+*.7z binary
+*.a binary
 *.dat binary
 switch.dat eol=lf
+*.deb binary
 *.exe binary
 *.gif binary
 *.gz binary
 *.jpeg binary
 *.jpg binary
+*.lzma binary
 *.lzma2 binary
 *.ole binary
 *.pdf binary
+*.phar binary
 *.png binary
 *.rar binary
 *.rtf binary
 *.swf binary
 *.tar binary
+*.xz binary
 *.zip binary
 
 # Refer to:

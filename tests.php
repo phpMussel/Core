@@ -765,6 +765,76 @@ if (in_array(false, $Found, true)) {
     exit(43);
 }
 
+// Test zstd decompression (made by the real libzstd): single and multiple frames, raw and compressed blocks, limits, and dictionaries.
+$ZstdText = 'f8e412b7f51472db429d27742dc62ae69345b468126d9c64a5da5ddf538a5c95';
+$ZstdVirus = hash_file('sha256', $Samples . DIRECTORY_SEPARATOR . 'general_standard_testfile.txt');
+$Zstd = function (string $File, int $Max = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\CompressionHandler(file_get_contents($TestsPath . $File), $Max);
+    $Same = $Handler->TryEverything();
+    return [hash('sha256', $Handler->Data), $Handler->Truncated, $Same, strlen($Handler->Data)];
+};
+$ZstdBomb = $Zstd('zst_bomb.zst', 1048576);
+$ZstdDict = $Zstd('zst_dict.zst');
+$ZstdDecoder = new \phpMussel\Core\ZstdDecoder(1073741824, microtime(true) - 1);
+$ZstdCut = $ZstdDecoder->decode(file_get_contents($TestsPath . 'zst_text.zst'));
+$ZstdDictDecoder = new \phpMussel\Core\ZstdDecoder(1048576);
+$ZstdDictDecoder->decode(file_get_contents($TestsPath . 'zst_dict.zst'));
+if (
+    $Zstd('zst_text.zst') !== [$ZstdText, false, false, 25629] ||
+    $Zstd('zst_one.zst') !== [$ZstdText, false, false, 25629] ||
+    $Zstd('zst_multi.zst') !== [$ZstdText, false, false, 25629] ||
+    $Zstd('zst_raw.zst') !== ['87a9e0aaf3c81f80d079d3a1d5ee63e55c1e0ab31cdad954ec8c4492698450cc', false, false, 3000] ||
+    $Zstd('zst_virus.zst')[0] !== $ZstdVirus ||
+    $Zstd('zst_virus.tar.zst')[3] !== 10240 ||
+    $Zstd('zst_bomb.zst')[3] !== 3145728 || $Zstd('zst_bomb.zst')[1] ||
+    $ZstdBomb[3] > 1048576 || !$ZstdBomb[1] || $ZstdBomb[2] ||
+    !$ZstdDict[1] || !$ZstdDict[2] || !$ZstdDictDecoder->Dictionary || $ZstdDictDecoder->Corrupt ||
+    !$ZstdCut || strlen($ZstdCut) >= 25629 ||
+    \phpMussel\Core\ZstdDecoder::looksLikeZstd('Not zstd data') || !\phpMussel\Core\ZstdDecoder::looksLikeZstd("\x28\xB5\x2F\xFD\0")
+) {
+    echo 'The zstd decompression didn\'t produce the expected results.' . PHP_EOL;
+    exit(44);
+}
+
+// Test that damaged zstd data never causes errors (and never exceeds the limit).
+mt_srand(13);
+foreach (['zst_text.zst', 'zst_multi.zst', 'zst_raw.zst', 'zst_virus.tar.zst'] as $File) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < 400; $Try++) {
+        $Copy = $Original;
+        if ($Try % 3 === 0) {
+            $Copy = substr($Copy, 0, mt_rand(0, $Length));
+        } else {
+            for ($Flips = 0; $Flips < 1 + $Try % 5; $Flips++) {
+                $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Damaged = (new \phpMussel\Core\ZstdDecoder(200000, microtime(true) + 5))->decode($Copy);
+            (new \phpMussel\Core\CompressionHandler($Copy, 200000))->TryEverything();
+        } catch (\Throwable $Error) {
+            echo 'The zstd decompression failed on damaged data: ' . $Error->getMessage() . PHP_EOL;
+            exit(45);
+        }
+        if (strlen($Damaged) > 200000) {
+            echo 'The zstd decompression exceeded its limit.' . PHP_EOL;
+            exit(46);
+        }
+    }
+}
+
+// Test scanning zstd files and Debian packages using zstd (what's inside is scanned).
+$Found = [];
+foreach (['zst_virus.zst', 'zst_virus.tar.zst', 'deb_zst.deb'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside zstd files as expected.' . PHP_EOL;
+    exit(47);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

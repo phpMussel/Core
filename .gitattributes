@@ -25,6 +25,7 @@ switch.dat eol=lf
 *.tar binary
 *.xz binary
 *.zip binary
+*.zst binary
 
 # Refer to:
 # https://github.com/github/linguist

@@ -69,7 +69,7 @@ class CompressionHandler
      */
     public $Truncated = false;
 
-    /** @var float How much time (in seconds) is left for LZMA decoding. */
+    /** @var float How much time (in seconds) is left for decoding with the decoders written in PHP (LZMA and Zstandard). */
     private $TimeLeft = 0.0;
 
     /**
@@ -78,7 +78,7 @@ class CompressionHandler
      * @param string $Data The data to be worked upon.
      * @param int $MaxSize Maximum size (in bytes) that decompressing may produce (zero or less for the default).
      * @param string $TempPath Where temporary files may be written (empty for the system's default location).
-     * @param float $TimeBudget The most time (in seconds) to spend on LZMA decoding in total (zero or less to base it on PHP's execution time limit).
+     * @param float $TimeBudget The most time (in seconds) to spend on LZMA and Zstandard decoding in total (zero or less to base it on PHP's execution time limit).
      * @return void
      */
     public function __construct(string $Data, int $MaxSize = 0, string $TempPath = '', float $TimeBudget = 0.0)
@@ -141,6 +141,22 @@ class CompressionHandler
 
         /** Continue. */
         return $this->decompressXz();
+    }
+
+    /**
+     * Try to decompress using Zstandard (every frame in the data).
+     *
+     * @return int 0 = Success. 1 = Missing prerequisite. 2 = Failure.
+     */
+    public function TryZstd(): int
+    {
+        /** Guard. */
+        if (!ZstdDecoder::looksLikeZstd($this->Data)) {
+            return 2;
+        }
+
+        /** Continue. */
+        return $this->decompressZstd();
     }
 
     /**
@@ -234,6 +250,9 @@ class CompressionHandler
             if ($this->TryXz() === 0) {
                 continue;
             }
+            if ($this->TryZstd() === 0) {
+                continue;
+            }
             if ($this->TryLzma() === 0) {
                 continue;
             }
@@ -271,6 +290,36 @@ class CompressionHandler
     {
         $Headroom = ArchiveHandler::memoryHeadroom(\PHP_INT_MAX);
         return \min($this->MaxSize, \max(1048576, \intdiv($Headroom, 8)));
+    }
+
+    /**
+     * Decompresses Zstandard data (every frame), up to the size limit.
+     *
+     * @return int 0 = Success. 2 = Failure.
+     */
+    private function decompressZstd(): int
+    {
+        $Max = $this->effectiveMaxSize();
+        $Started = \microtime(true);
+        if ($this->TimeLeft <= 0.0) {
+            $this->Truncated = true;
+            return 2;
+        }
+        $Decoder = new ZstdDecoder($Max, $Started + $this->TimeLeft);
+        $Out = $Decoder->decode($this->Data);
+        $this->TimeLeft -= \microtime(true) - $Started;
+
+        /** Cut short (by a limit, by needing a dictionary, or by damage), meaning that there might be more to scan than what we've got. */
+        if ($Decoder->Truncated || ($Decoder->Corrupt && $Out !== '')) {
+            $this->Truncated = true;
+        }
+
+        /** Nothing usable. */
+        if ($Out === '') {
+            return 2;
+        }
+        $this->Data = $Out;
+        return 0;
     }
 
     /**

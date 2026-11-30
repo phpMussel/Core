@@ -49,7 +49,7 @@ files:
  chameleon_to_doc: true
  chameleon_to_img: true
  chameleon_to_pdf: true
- archive_file_extensions: "7z,a,ace,alz,apk,app,ar,arc,arj,ba,bh,bz,bz2,dmg,gz,ice,iso,lha,lz,lzh,lzo,lzw,lzx,mar,pak,pck,pea,phar,rar,rz,s7z,sea,sen,sfx,shar,sqx,tar,tgz,tlz,xar,xp3,xz,yz1,z,zz,paq*,sit*,tbz*,zip*"
+ archive_file_extensions: "7z,a,aar,ace,afa,alz,apk,app,ar,arc,arj,ark,b1,b6z,ba,bh,br,bz,bz2,cab,car,cdx,cfs,cpt,dar,dd,dgc,dmg,ear,f,gca,genozip,gz,ha,hki,ice,iso,jar,kgb,lha,lz,lz4,lzh,lzma,lzma2,lzo,lzw,lzx,mar,pak,pack,partimg,paq*,pck,pea,phar,pim,pit,qda,rar,rk,rz,s7z,sda,sea,sen,sfx,shar,shk,sit*,sqx,tar,tbz*,tbz2,tgz,tlz,uc,uc0,uc2,uca,ucn,ue2,uha,ur2,txz,war,wim,xar,xp3,xz,yz1,z,zip*,zoo,zpaq,zst,zz"
  block_control_characters: false
  corrupted_exe: true
  decode_threshold: "512KB"

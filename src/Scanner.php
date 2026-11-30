@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.11.29).
+ * This file: The scanner (last modified: 2026.11.30).
  */
 
 namespace phpMussel\Core;
@@ -3440,6 +3440,7 @@ class Scanner
     {
         /** Extensions belong to the file name, not to any directory names preceding it in its path. */
         $OriginalFilename = (string)\preg_replace('~^.*[\\\\/]~s', '', $OriginalFilename);
+
         $decPos = \strrpos($OriginalFilename, '.');
         $OriginalFilenameLen = \strlen($OriginalFilename);
         if ($decPos === false || $decPos === ($OriginalFilenameLen - 1)) {
@@ -3448,7 +3449,7 @@ class Scanner
         $xt = \strtolower(\substr($OriginalFilename, ($decPos + 1)));
         $xts = \substr($xt, 0, 3) . '*';
         $gzxts = $gzxt = '-';
-        if (\strtolower(\substr($OriginalFilename, -3)) === '.gz') {
+        if (\preg_match('~^\.[bglrsx]z$~i', \substr($OriginalFilename, -3))) {
             $OriginalFilenameNoGZ = \substr($OriginalFilename, 0, ($OriginalFilenameLen - 3));
             $decPosNoGZ = \strrpos($OriginalFilenameNoGZ, '.');
             if ($decPosNoGZ !== false && $decPosNoGZ !== (\strlen($OriginalFilenameNoGZ) - 1)) {
@@ -3456,6 +3457,14 @@ class Scanner
                 $gzxts = \substr($gzxt, 0, 3) . '*';
             }
         }
+        /**
+         * Would love to rename these vars in a refactor, but coex signatures currently
+         * rely on these as named, so any rename will need to wait until I'm ready to
+         * accept a coex BC-break. For now, xt = Literal file extension,
+         * xts = First three letters of xt plus wildcard,
+         * gzxt = Literal file extension minus any compression-only doubles (gz, bz, etc),
+         * gzxts = First three letters of gzxt plus wildcard.
+         */
         return [$xt, $xts, $gzxt, $gzxts];
     }
 

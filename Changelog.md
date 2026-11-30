@@ -240,3 +240,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.29]: Added 7z archive support. Contents of 7z archives (LZMA, LZMA2, Deflate and Copy, with BCJ and Delta filters) are now scanned; encrypted 7z archives are blocked or marked as partial, as with other archive types.
 - [2026.11.29]: Added support for scanning xz and legacy lzma compressed files (including .tar.xz and .txz), with filter support (BCJ, Delta), bomb protection, and partial-scan marking when limits or unsupported filters are encountered.
 - [2026.11.30]: Updated the default value for `archive_file_extensions`.
+- [2026.11.30]: Extended fetchExtension's compression-only doubles check to cover some formats other than just gz (specifically bz, lz, rz, sz, xz). Mostly this should just improve PHP chameleon attack detection, but may mildly affect whitelist and blacklist checks too.

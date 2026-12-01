@@ -5,6 +5,7 @@
 *.ini text eol=crlf
 *.7z binary
 *.a binary
+*.bz2 binary
 *.dat binary
 switch.dat eol=lf
 *.deb binary

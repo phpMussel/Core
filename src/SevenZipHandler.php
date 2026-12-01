@@ -16,13 +16,13 @@ namespace phpMussel\Core;
 /**
  * Reads 7z archives, without needing any extension or external program.
  *
- * Supported: archives with plain or compressed headers; the Copy, LZMA, LZMA2
- * and Deflate coders; the x86, ARM, ARM Thumb, ARM64, PowerPC and SPARC BCJ
+ * Supported: archives with plain or compressed headers; the Copy, LZMA, LZMA2,
+ * Deflate and BZip2 coders; the x86, ARM, ARM Thumb, ARM64, PowerPC and SPARC BCJ
  * filters and the Delta filter, in any combination (solid archives included).
  *
  * Not supported (the archive is still read, but the contents of folders which
  * need these can't be exposed, which is reported through the "Truncated"
- * property): the PPMd, BZip2, Deflate64 and BCJ2 coders, and the IA-64 and
+ * property): the PPMd, Deflate64 and BCJ2 coders, and the IA-64 and
  * RISC-V filters. Encrypted contents can't be read either (but are reported
  * as encrypted).
  *
@@ -974,6 +974,9 @@ class SevenZipHandler extends ArchiveHandler
             case '040108':
                 $Out = self::inflate($In, $Want);
                 break;
+            case '040202':
+                $Out = $this->bzip2($In, $Want, $Deadline);
+                break;
             case '03':
                 $Out = CodecFilters::delta(\substr($In, 0, $Want), \ord($Props[0] ?? "\0") + 1);
                 break;
@@ -1026,6 +1029,24 @@ class SevenZipHandler extends ArchiveHandler
         $Decoder = new LzmaDecoder($Want, $Deadline);
         $Out = $Two ? $Decoder->decodeLzma2($In) : $Decoder->decodeLzma($In, \ord($Props[0]), $Size);
         if ($Decoder->Truncated && (\strlen($Out) < $Want || $Want < $Size)) {
+            $this->Truncated = true;
+        }
+        return $Out;
+    }
+
+    /**
+     * Decodes BZip2 data.
+     *
+     * @param string $In The compressed data.
+     * @param int $Want The most that should be decoded.
+     * @param float $Deadline When to stop decoding.
+     * @return string
+     */
+    private function bzip2(string $In, int $Want, float $Deadline): string
+    {
+        $Decoder = new Bzip2Decoder(\max(1, $Want), $Deadline);
+        $Out = $Decoder->decode($In);
+        if ($Decoder->Truncated) {
             $this->Truncated = true;
         }
         return $Out;

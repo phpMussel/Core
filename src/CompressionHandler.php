@@ -69,7 +69,7 @@ class CompressionHandler
      */
     public $Truncated = false;
 
-    /** @var float How much time (in seconds) is left for decoding with the decoders written in PHP (LZMA and Zstandard). */
+    /** @var float How much time (in seconds) is left for decoding with the decoders written in PHP (LZMA, Zstandard and, without the bz2 extension, BZip2). */
     private $TimeLeft = 0.0;
 
     /**
@@ -78,7 +78,7 @@ class CompressionHandler
      * @param string $Data The data to be worked upon.
      * @param int $MaxSize Maximum size (in bytes) that decompressing may produce (zero or less for the default).
      * @param string $TempPath Where temporary files may be written (empty for the system's default location).
-     * @param float $TimeBudget The most time (in seconds) to spend on LZMA and Zstandard decoding in total (zero or less to base it on PHP's execution time limit).
+     * @param float $TimeBudget The most time (in seconds) to spend on decoding in total with the decoders written in PHP (zero or less to base it on PHP's execution time limit).
      * @return void
      */
     public function __construct(string $Data, int $MaxSize = 0, string $TempPath = '', float $TimeBudget = 0.0)
@@ -601,9 +601,9 @@ class CompressionHandler
      */
     private function decompressBz(): int
     {
-        /** Guard. */
+        /** Without the extension, there's a (slower) decoder written in PHP. */
         if (!\function_exists('bzopen')) {
-            return 1;
+            return $this->decompressBzPure();
         }
 
         /**
@@ -648,6 +648,36 @@ class CompressionHandler
         \restore_error_handler();
         unset($Temp);
         if ($Failed && $Out === '') {
+            return 2;
+        }
+        $this->Data = $Out;
+        return 0;
+    }
+
+    /**
+     * Decompresses BZ data (without needing the bz2 extension), up to the size limit.
+     *
+     * @return int 0 = Success. 2 = Failure.
+     */
+    private function decompressBzPure(): int
+    {
+        $Max = $this->effectiveMaxSize();
+        $Started = \microtime(true);
+        if ($this->TimeLeft <= 0.0) {
+            $this->Truncated = true;
+            return 2;
+        }
+        $Decoder = new Bzip2Decoder($Max, $Started + $this->TimeLeft);
+        $Out = $Decoder->decode($this->Data);
+        $this->TimeLeft -= \microtime(true) - $Started;
+
+        /** Cut short (by a limit, or by damage), meaning that there might be more to scan than what we've got. */
+        if ($Decoder->Truncated || ($Decoder->Corrupt && $Out !== '')) {
+            $this->Truncated = true;
+        }
+
+        /** Nothing usable. */
+        if ($Out === '') {
             return 2;
         }
         $this->Data = $Out;

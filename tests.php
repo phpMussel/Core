@@ -835,6 +835,85 @@ if (in_array(false, $Found, true)) {
     exit(47);
 }
 
+// Test bzip2 decompression (with the decoder written in PHP, and through the compression handler, which uses the bz2 extension when it's available).
+$BzText = '816d5db706b1974b12728bd618d512cc2082383ae0f85024f6c5d35440cb8a1b';
+$Bz = function (string $File, int $Max = 0) use ($TestsPath): array {
+    $Decoder = new \phpMussel\Core\Bzip2Decoder($Max > 0 ? $Max : 1073741824);
+    $Data = $Decoder->decode(file_get_contents($TestsPath . $File));
+    $Handler = new \phpMussel\Core\CompressionHandler(file_get_contents($TestsPath . $File), $Max);
+    $Same = $Handler->TryEverything();
+    return [[hash('sha256', $Data), $Decoder->Truncated, $Decoder->Corrupt, strlen($Data)], [hash('sha256', $Handler->Data), $Handler->Truncated, $Same, strlen($Handler->Data)]];
+};
+$BzBomb = $Bz('bz_bomb.bz2', 1048576);
+$BzBombFull = $Bz('bz_bomb.bz2');
+$BzOk = [[$BzText, false, false, 148587], [$BzText, false, false, 148587]];
+$BzVirus = $Bz('bz_virus.bz2');
+if (
+    $Bz('bz_text.bz2') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]] ||
+    $Bz('bz_multi.bz2') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]] ||
+    $BzVirus[0][0] !== hash_file('sha256', $Samples . DIRECTORY_SEPARATOR . 'general_standard_testfile.txt') ||
+    $BzVirus[1][0] !== $BzVirus[0][0] ||
+    $Bz('bz_virus.tar.bz2')[0][3] !== 10240 ||
+    $BzBombFull[0][3] !== 3145728 || $BzBombFull[0][1] || $BzBombFull[1][3] !== 3145728 ||
+    $BzBomb[0][3] > 1048576 || !$BzBomb[0][1] || !$BzBomb[1][1] || $BzBomb[1][3] > 1048576 ||
+    \phpMussel\Core\Bzip2Decoder::looksLikeBzip2('Not bzip2 data') || !\phpMussel\Core\Bzip2Decoder::looksLikeBzip2(file_get_contents($TestsPath . 'bz_text.bz2'))
+) {
+    echo 'The bzip2 decompression didn\'t produce the expected results.' . PHP_EOL;
+    exit(48);
+}
+
+// Test that damaged bzip2 data never causes errors (and never exceeds the limit).
+mt_srand(17);
+foreach (['bz_text.bz2' => 45, 'bz_multi.bz2' => 45, 'bz_virus.tar.bz2' => 300] as $File => $Tries) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < $Tries; $Try++) {
+        $Copy = $Original;
+        if ($Try % 3 === 0) {
+            $Copy = substr($Copy, 0, mt_rand(0, $Length));
+        } else {
+            for ($Flips = 0; $Flips < 1 + $Try % 4; $Flips++) {
+                $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Damaged = (new \phpMussel\Core\Bzip2Decoder(200000, microtime(true) + 5))->decode($Copy);
+            if ($Try % 5 === 0) {
+                (new \phpMussel\Core\CompressionHandler($Copy, 200000))->TryEverything();
+            }
+        } catch (\Throwable $Error) {
+            echo 'The bzip2 decompression failed on damaged data: ' . $Error->getMessage() . PHP_EOL;
+            exit(49);
+        }
+        if (strlen($Damaged) > 200000) {
+            echo 'The bzip2 decompression exceeded its limit.' . PHP_EOL;
+            exit(50);
+        }
+    }
+}
+
+// Test bzip2 within 7z archives and phars (the 7z archive has the same contents as 7z_plain.7z).
+$PharBz = $Pharlike('PharHandler', 'phar_bz.phar');
+$SevenBz = $SevenZip('7z_bzip2.7z');
+if (
+    $SevenBz !== [0, false, $Expect] ||
+    $PharBz !== [0, false, [['.phar/stub.php', 47, 'ok'], ['plain.txt', 14, 'ok'], ['virus.txt', 653, 'ok'], ['text.txt', 30000, 'ok']]]
+) {
+    echo 'The bzip2 contents of a 7z archive or phar weren\'t read as expected.' . PHP_EOL;
+    exit(51);
+}
+
+// Test scanning bzip2 files, and 7z archives and phars using it (what's inside is scanned).
+$Found = [];
+foreach (['bz_virus.bz2', 'bz_virus.tar.bz2', '7z_bzip2.7z', 'phar_bz.phar'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside bzip2 files as expected.' . PHP_EOL;
+    exit(52);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

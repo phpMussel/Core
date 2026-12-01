@@ -1602,6 +1602,102 @@ if (in_array(false, $Found, true)) {
     exit(64);
 }
 
+// Test LZW decompression (the Unix "compress" utility's format; the block mode fixtures were checked against libarchive when they were made): code widths, dictionary resets, limits, and truncation.
+$LzwText = '28ff20df5bd858cc2a453145f35cae29434905a6c8030fa8bc27e7c6fb551c25';
+$Lzw = function (string $File, int $Max = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\CompressionHandler(file_get_contents($TestsPath . $File), $Max);
+    $Same = $Handler->TryEverything();
+    return [hash('sha256', $Handler->Data), $Handler->Truncated, $Same, strlen($Handler->Data)];
+};
+$LzwBomb = $Lzw('z_bomb.Z', 1048576);
+$LzwFull = (new \phpMussel\Core\LzwDecoder(1073741824))->decode(file_get_contents($TestsPath . 'z_text.Z'));
+$LzwCutDecoder = new \phpMussel\Core\LzwDecoder(1073741824);
+$LzwCut = $LzwCutDecoder->decode(substr(file_get_contents($TestsPath . 'z_text.Z'), 0, 5001));
+$LzwLate = new \phpMussel\Core\LzwDecoder(1073741824, microtime(true) - 1);
+$LzwLate->decode(file_get_contents($TestsPath . 'z_bomb.Z'));
+foreach (['z_text.Z', 'z_clear.Z', 'z_nob.Z'] as $File) {
+    if ($Lzw($File) !== [$LzwText, false, false, 92389]) {
+        $Fail = $File;
+        break;
+    }
+}
+if (isset($Fail)) {
+    // Do nothing.
+} elseif (
+    $Lzw('z_virus.Z')[0] !== $ZstdVirus || $Lzw('z_virus.Z')[3] !== 653
+) {
+    $Fail = 'z_virus.Z';
+} elseif (
+    $Lzw('z_virus.tar.Z')[3] !== 10240
+) {
+    $Fail = 'z_virus.tar.Z';
+} elseif (
+    $Lzw('z_bomb.Z') !== ['2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74', false, false, 8388608]
+) {
+    $Fail = 'z_bomb.Z (unlimited)';
+} elseif (
+    $LzwBomb[3] > 1048576 || !$LzwBomb[1] || $LzwBomb[2]
+) {
+    $Fail = 'z_bomb.Z (limited)';
+} elseif (
+    $LzwCutDecoder->Corrupt || strlen($LzwCut) < 1000 || strlen($LzwCut) >= strlen($LzwFull) || strpos($LzwFull, $LzwCut) !== 0
+) {
+    $Fail = 'cut short';
+} elseif (
+    !$LzwLate->Truncated
+) {
+    $Fail = 'deadline';
+} elseif (
+    \phpMussel\Core\LzwDecoder::looksLikeCompress('Not compress data') || !\phpMussel\Core\LzwDecoder::looksLikeCompress("\x1F\x9D\x90\0")
+    || \phpMussel\Core\LzwDecoder::looksLikeCompress("\x1F\x9D\x88\0") || \phpMussel\Core\LzwDecoder::looksLikeCompress("\x1F\x9D\x90")
+) {
+    $Fail = 'looksLikeCompress';
+}
+if (isset($Fail)) {
+    echo 'The LZW decompression didn\'t produce the expected results. (failed check: ' . $Fail . ')' . PHP_EOL;
+    exit(65);
+}
+
+// Test that damaged LZW data never causes errors (and never exceeds the limit).
+mt_srand(31);
+foreach (['z_text.Z', 'z_clear.Z', 'z_nob.Z', 'z_virus.tar.Z'] as $File) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < 200; $Try++) {
+        $Copy = $Original;
+        if ($Try % 3 === 0) {
+            $Copy = substr($Copy, 0, mt_rand(0, $Length));
+        } else {
+            for ($Flips = 0; $Flips < 1 + $Try % 5; $Flips++) {
+                $Copy[mt_rand(0, $Length - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Damaged = (new \phpMussel\Core\LzwDecoder(200000, microtime(true) + 5))->decode($Copy);
+            (new \phpMussel\Core\CompressionHandler($Copy, 200000))->TryEverything();
+        } catch (\Throwable $Error) {
+            echo 'The LZW decompression failed on damaged data: ' . $Error->getMessage() . ' (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(66);
+        }
+        if (strlen($Damaged) > 200000) {
+            echo 'The LZW decompression exceeded its limit.' . PHP_EOL;
+            exit(67);
+        }
+    }
+}
+
+// Test scanning compress files (what's inside is scanned).
+$Found = [];
+foreach (['z_virus.Z', 'z_virus.tar.Z'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside compress files as expected.' . PHP_EOL;
+    exit(68);
+}
+unset($Fail);
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

@@ -4,6 +4,7 @@
 * text eol=lf
 *.ini text eol=crlf
 *.7z binary
+*.Z binary
 *.a binary
 *.bz2 binary
 *.cab binary

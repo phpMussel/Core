@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Compression handler (last modified: 2026.11.28).
+ * This file: Compression handler (last modified: 2026.12.01).
  */
 
 namespace phpMussel\Core;
@@ -160,6 +160,22 @@ class CompressionHandler
     }
 
     /**
+     * Try to decompress using LZW (the Unix "compress" utility's ".Z" format).
+     *
+     * @return int 0 = Success. 1 = Missing prerequisite. 2 = Failure.
+     */
+    public function TryLzw(): int
+    {
+        /** Guard. */
+        if (!LzwDecoder::looksLikeCompress($this->Data)) {
+            return 2;
+        }
+
+        /** Continue. */
+        return $this->decompressLzw();
+    }
+
+    /**
      * Try to decompress using LZMA (the old ".lzma" format, also known as "LZMA_Alone").
      *
      * @return int 0 = Success. 1 = Missing prerequisite. 2 = Failure.
@@ -253,6 +269,9 @@ class CompressionHandler
             if ($this->TryZstd() === 0) {
                 continue;
             }
+            if ($this->TryLzw() === 0) {
+                continue;
+            }
             if ($this->TryLzma() === 0) {
                 continue;
             }
@@ -310,6 +329,36 @@ class CompressionHandler
         $this->TimeLeft -= \microtime(true) - $Started;
 
         /** Cut short (by a limit, by needing a dictionary, or by damage), meaning that there might be more to scan than what we've got. */
+        if ($Decoder->Truncated || ($Decoder->Corrupt && $Out !== '')) {
+            $this->Truncated = true;
+        }
+
+        /** Nothing usable. */
+        if ($Out === '') {
+            return 2;
+        }
+        $this->Data = $Out;
+        return 0;
+    }
+
+    /**
+     * Decompresses LZW data (as made by the Unix "compress" utility), up to the size limit.
+     *
+     * @return int 0 = Success. 2 = Failure.
+     */
+    private function decompressLzw(): int
+    {
+        $Max = $this->effectiveMaxSize();
+        $Started = \microtime(true);
+        if ($this->TimeLeft <= 0.0) {
+            $this->Truncated = true;
+            return 2;
+        }
+        $Decoder = new LzwDecoder($Max, $Started + $this->TimeLeft);
+        $Out = $Decoder->decode($this->Data);
+        $this->TimeLeft -= \microtime(true) - $Started;
+
+        /** Cut short (by a limit, or by damage), meaning that there might be more to scan than what we've got. */
         if ($Decoder->Truncated || ($Decoder->Corrupt && $Out !== '')) {
             $this->Truncated = true;
         }

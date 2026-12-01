@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.11.30).
+ * This file: The scanner (last modified: 2026.12.01).
  */
 
 namespace phpMussel\Core;
@@ -3589,7 +3589,7 @@ class Scanner
      */
     private function dropTrailingCompressionExtension(string $Filename): string
     {
-        return \preg_replace(['~\.(?:t[gblx]?z[\da-z]?|tzst)$~i', '~\.(?:bz2?|gz|lha|lz[fhowx]|lzma|xz|zst)$~i'], ['.tar', ''], $Filename);
+        return \preg_replace(['~\.(?:t[agblx]?z[\da-z]?|tzst)$~i', '~\.(?:bz2?|gz|lha|lz[fhowx]|lzma|xz|z|zst)$~i'], ['.tar', ''], $Filename);
     }
 
     /**

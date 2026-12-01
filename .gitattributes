@@ -17,6 +17,8 @@ switch.dat eol=lf
 *.iso binary
 *.jpeg binary
 *.jpg binary
+*.lha binary
+*.lzh binary
 *.lzma binary
 *.lzma2 binary
 *.ole binary

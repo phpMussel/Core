@@ -3071,6 +3071,10 @@ class Scanner
             $Handler = 'IsoHandler';
             $ConType = 'IsoFile';
             $this->Loader->InstanceCache['container'] = 'isofile';
+        } elseif (LhaHandler::mightBe($Data)) {
+            $Handler = 'LhaHandler';
+            $ConType = 'LhaFile';
+            $this->Loader->InstanceCache['container'] = 'lhafile';
         } elseif (PharHandler::mightBe($Data)) {
             /** Whether it's really a phar (and not just a PHP file that mentions the token) is decided by its handler. */
             $Handler = 'PharHandler';
@@ -3259,6 +3263,15 @@ class Scanner
         /** Handle ISO 9660 disc images. */
         if ($Handler === 'IsoHandler') {
             $ArchiveObject = new IsoHandler(
+                $Data,
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
+            );
+        }
+
+        /** Handle LHA archives. */
+        if ($Handler === 'LhaHandler') {
+            $ArchiveObject = new LhaHandler(
                 $Data,
                 $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
                 $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])

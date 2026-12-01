@@ -1723,6 +1723,96 @@ if (in_array(false, $Found, true)) {
 }
 unset($Fail);
 
+// Test the LHA handler (header levels 0 to 3; the contents of all but lha_lh4.lzh were checked against libarchive when the fixtures were made, which doesn't support the "-lh4-" method).
+$Lha = function (string $File, int $Entry = 0, int $Total = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\LhaHandler(file_get_contents($TestsPath . $File), $Entry, $Total);
+    $Found = [];
+    while ($Handler->EntryNext()) {
+        $Content = $Handler->EntryRead();
+        $Found[] = [$Handler->EntryName(), $Handler->EntryActualSize(), substr(hash('sha256', $Content), 0, 12), $Handler->EntryCRC()];
+    }
+    return [$Handler->ErrorState, $Handler->Truncated, $Found];
+};
+$LhaFiles = [
+    ['readme.txt', 108232, 'f1faa0cb65ca', ''],
+    ['docs/virus.txt', 653, '8e39388e6e60', ''],
+    ['data/random.bin', 3000, '1ef6cb2de867', ''],
+    ['empty.txt', 0, 'e3b0c44298fc', '']
+];
+foreach (['lha_l0.lzh', 'lha_l1.lzh', 'lha_l2.lzh', 'lha_l3.lzh'] as $File) {
+    if ($Lha($File) !== [0, false, $LhaFiles]) {
+        $Fail = $File;
+        break;
+    }
+}
+$LhaBomb = $Lha('lha_bomb.lzh', 0, 1048576);
+$LhaCapped = $Lha('lha_l1.lzh', 1000);
+if (isset($Fail)) {
+    // Do nothing.
+} elseif ($Lha('lha_lh4.lzh') !== [0, false, [['readme.txt', 108232, 'f1faa0cb65ca', ''], ['virus.txt', 653, '8e39388e6e60', '']]]) {
+    $Fail = 'lha_lh4.lzh';
+} elseif ($Lha('lha_bomb.lzh') !== [0, false, [['zeros.bin', 8388608, '2daeb1f36095', '']]]) {
+    $Fail = 'lha_bomb.lzh (unlimited)';
+} elseif ($LhaBomb[0] !== 0 || !$LhaBomb[1] || $LhaBomb[2][0][1] > 1048576) {
+    $Fail = 'lha_bomb.lzh (limited)';
+} elseif (!$LhaCapped[1] || max(array_column($LhaCapped[2], 1)) > 1000) {
+    $Fail = 'lha_l1.lzh (entry limit)';
+} elseif ($Lha('lha_old.lzh') !== [0, true, [['after.txt', 653, '8e39388e6e60', '']]]) {
+    $Fail = 'lha_old.lzh';
+} elseif (
+    (new \phpMussel\Core\LhaHandler('Not an archive.'))->ErrorState !== 2 || \phpMussel\Core\LhaHandler::mightBe(str_repeat("\0", 100))
+) {
+    $Fail = 'not an archive';
+}
+if (isset($Fail)) {
+    echo 'The LHA handler didn\'t read the archives as expected. (failed check: ' . $Fail . ')' . PHP_EOL;
+    exit(69);
+}
+unset($Fail);
+
+// Test that damaged LHA archives never cause errors (truncations and byte changes throughout, concentrated on the headers, with limits applied).
+mt_srand(37);
+foreach (['lha_l0.lzh', 'lha_l1.lzh', 'lha_l2.lzh', 'lha_l3.lzh', 'lha_lh4.lzh'] as $File) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < 150; $Try++) {
+        $Copy = $Try % 5 === 4 ? substr($Original, 0, mt_rand(0, $Length)) : $Original;
+        if ($Try % 5 !== 4) {
+            for ($Flips = 0; $Flips < 1 + $Try % 4; $Flips++) {
+                $Copy[mt_rand(0, $Try % 2 === 0 ? 200 : $Length - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Handler = new \phpMussel\Core\LhaHandler($Copy, 100000, 1000000);
+            $Sum = 0;
+            while ($Handler->EntryNext()) {
+                $Handler->EntryName();
+                $Sum += strlen($Handler->EntryRead());
+            }
+        } catch (\Throwable $Error) {
+            echo 'The LHA handler failed on damaged data: ' . $Error->getMessage() . ' (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(70);
+        }
+        if ($Sum > 1000000) {
+            echo 'The LHA handler exceeded its limit. (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(71);
+        }
+    }
+}
+
+// Test scanning inside LHA archives.
+$Found = [];
+foreach (['lha_l0.lzh', 'lha_l1.lzh', 'lha_l2.lzh', 'lha_l3.lzh', 'lha_lh4.lzh', 'lha_old.lzh'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside LHA archives as expected. (' . implode(', ', array_keys(array_filter($Found, function ($Value) {
+        return !$Value;
+    }))) . ')' . PHP_EOL;
+    exit(72);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

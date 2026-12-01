@@ -3016,15 +3016,9 @@ class Scanner
                 $ConType = 'XPInstall';
             } elseif ($xts === 'app*') {
                 $ConType = 'App';
-            } elseif (\strpos(
-                ',docm,docx,dotm,dotx,potm,potx,ppam,ppsm,ppsx,pptm,pptx,xlam,xlsb,xlsm,xlsx,xltm,xltx,',
-                ',' . $xt . ','
-            ) !== false) {
+            } elseif (\strpos(',docm,docx,dotm,dotx,potm,potx,ppam,ppsm,ppsx,pptm,pptx,xlam,xlsb,xlsm,xlsx,xltm,xltx,', ',' . $xt . ',') !== false) {
                 $ConType = 'OpenXML';
-            } elseif (\strpos(
-                ',odc,odf,odg,odm,odp,ods,odt,otg,oth,otp,ots,ott,',
-                ',' . $xt . ','
-            ) !== false || $xts === 'fod*') {
+            } elseif (\strpos(',odc,odf,odg,odm,odp,ods,odt,otg,oth,otp,ots,ott,', ',' . $xt . ',') !== false || $xts === 'fod*') {
                 $ConType = 'OpenDocument';
             } elseif (\strpos(',opf,epub,', ',' . $xt . ',') !== false) {
                 $ConType = 'EPUB';
@@ -3036,10 +3030,7 @@ class Scanner
                 $this->Loader->InstanceCache['file_is_ole'] = true;
                 $this->Loader->InstanceCache['container'] = 'pkfile';
             }
-        } elseif (
-            TarHandler::looksLikeTar($Data) ||
-            \strpos(',tar,tgz,tbz,tlz,tz,', ',' . $xt . ',') !== false
-        ) {
+        } elseif (TarHandler::looksLikeTar($Data) || \strpos(',tar,tgz,tbz,tlz,tz,', ',' . $xt . ',') !== false) {
             $Handler = 'TarHandler';
             $ConType = 'TarFile';
             $this->Loader->InstanceCache['container'] = 'tarfile';

@@ -601,8 +601,16 @@ class CompressionHandler
      */
     private function decompressBz(): int
     {
-        /** Without the extension, there's a (slower) decoder written in PHP. */
-        if (!\function_exists('bzopen')) {
+        /**
+         * Without the extension, there's a (slower) decoder written in PHP. It's
+         * also needed when there's more than one stream (as tools which compress in
+         * parallel, such as pbzip2, produce), because the extension stops reading at
+         * the end of the first one, which would leave everything after it unscanned.
+         */
+        if (
+            !\function_exists('bzopen') ||
+            \preg_match('~BZh[1-9](?:\x31\x41\x59\x26\x53\x59|\x17\x72\x45\x38\x50\x90)~', $this->Data, $Later, 0, 4) === 1
+        ) {
             return $this->decompressBzPure();
         }
 

@@ -1418,6 +1418,77 @@ if (in_array(false, $Found, true)) {
     exit(56);
 }
 
+// Test LZX compression in cabinets (verbatim, aligned offset and uncompressed blocks, three window sizes, E8 translation; the contents were checked against libarchive when the fixtures were made).
+$CabLzx = $Cab('cab_lzx.cab');
+$CabLzxBomb = $Cab('cab_lzx_bomb.cab');
+$CabLzxBombLimited = $Cab('cab_lzx_bomb.cab', 0, 1048576);
+$CabLzxCapped = $Cab('cab_lzx.cab', 1000);
+if (
+    $CabLzx !== [0, false, [
+        ['docs/readme.txt', 70000, 'c98c7b9de408', ''],
+        ['virus.txt', 653, '8e39388e6e60', ''],
+        ['data/random.bin', 1200, 'b1a1a2b348cd', ''],
+        ['plain.txt', 2500, '9ce5bfb3e749', ''],
+        ['empty.txt', 0, 'e3b0c44298fc', ''],
+        ['wide.bin', 74000, '27edc2b0b7ef', ''],
+        ['code.bin', 60000, 'b3f260a1de70', '']
+    ]]
+) {
+    $Fail = 'cab_lzx.cab';
+} elseif (
+    $CabLzxBomb !== [0, false, [['zeros.bin', 8388608, '2daeb1f36095', '']]]
+) {
+    $Fail = 'cab_lzx_bomb.cab (unlimited)';
+} elseif (
+    $CabLzxBombLimited[0] !== 0 || !$CabLzxBombLimited[1] || $CabLzxBombLimited[2][0][1] > 1048576
+) {
+    $Fail = 'cab_lzx_bomb.cab (limited)';
+} elseif (
+    !$CabLzxCapped[1] || max(array_column($CabLzxCapped[2], 1)) !== 1000
+) {
+    $Fail = 'cab_lzx.cab (entry limit)';
+}
+if (isset($Fail)) {
+    echo 'The cabinet handler didn\'t read the LZX cabinets as expected. (failed check: ' . $Fail . ')' . PHP_EOL;
+    exit(57);
+}
+unset($Fail);
+
+// Test that damaged LZX cabinets never cause errors (truncations and byte changes throughout, with limits applied).
+mt_srand(23);
+$Original = file_get_contents($TestsPath . 'cab_lzx.cab');
+$Length = strlen($Original);
+for ($Try = 0; $Try < 400; $Try++) {
+    $Copy = $Try % 5 === 4 ? substr($Original, 0, mt_rand(0, $Length)) : $Original;
+    if ($Try % 5 !== 4) {
+        for ($Flips = 0; $Flips < 1 + $Try % 4; $Flips++) {
+            $Copy[mt_rand(0, $Try % 3 === 0 ? 400 : $Length - 1)] = chr(mt_rand(0, 255));
+        }
+    }
+    try {
+        $Handler = new \phpMussel\Core\CabHandler($Copy, 100000, 1000000);
+        $Sum = 0;
+        while ($Handler->EntryNext()) {
+            $Handler->EntryName();
+            $Sum += strlen($Handler->EntryRead());
+        }
+    } catch (\Throwable $Error) {
+        echo 'The cabinet handler failed on damaged LZX data: ' . $Error->getMessage() . ' (' . $Try . ')' . PHP_EOL;
+        exit(58);
+    }
+    if ($Sum > 1000000) {
+        echo 'The cabinet handler exceeded its limit on damaged LZX data. (' . $Try . ')' . PHP_EOL;
+        exit(59);
+    }
+}
+
+// Test scanning inside LZX cabinets.
+$Scanner->scan($TestsPath . 'cab_lzx.cab', 1);
+if (strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') === false) {
+    echo 'The scanner didn\'t scan inside LZX cabinets as expected.' . PHP_EOL;
+    exit(60);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

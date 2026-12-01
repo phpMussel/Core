@@ -17,8 +17,9 @@ namespace phpMussel\Core;
  * Reads Microsoft Cabinet (CAB) files, without needing any extension or
  * external program.
  *
- * Supported: Cabinets with no compression, and with MSZIP compression (which
- * needs the zlib extension, as the Deflate coder in 7z archives does).
+ * Supported: Cabinets with no compression, with MSZIP compression (which needs
+ * the zlib extension, as the Deflate coder in 7z archives does), and with LZX
+ * compression (see LzxDecoder).
  *
  * Not supported (the cabinet is still read, but the contents of folders which
  * need these can't be exposed, which is reported through the "Truncated"
@@ -315,7 +316,7 @@ class CabHandler extends ArchiveHandler
             $this->Folders[$I] = [
                 'Start' => self::u32($D, $P),
                 'Blocks' => self::u16($D, $P + 4),
-                'Type' => self::u16($D, $P + 6) & 0xFF,
+                'Type' => self::u16($D, $P + 6) & 0x1FFF,
                 'Need' => 0
             ];
             $P += 8 + $FolderReserve;
@@ -370,8 +371,12 @@ class CabHandler extends ArchiveHandler
     private function decodeFolder(array $Folder, int $Cap): string
     {
         $Type = $Folder['Type'] & 0x0F;
-        if ($Type !== self::TYPE_NONE && $Type !== self::TYPE_MSZIP) {
-            /** Quantum and LZX. */
+        $Lzx = null;
+        if ($Type === self::TYPE_LZX) {
+            $Lzx = new LzxDecoder(($Folder['Type'] >> 8) & 0x1F);
+        }
+        if (($Type !== self::TYPE_NONE && $Type !== self::TYPE_MSZIP && $Lzx === null) || ($Lzx !== null && $Lzx->Corrupt)) {
+            /** Quantum (or something which isn't known), or an LZX window size which doesn't exist. */
             $this->Truncated = true;
             return '';
         }
@@ -407,6 +412,12 @@ class CabHandler extends ArchiveHandler
             }
             if ($Type === self::TYPE_NONE) {
                 $Block = $Payload;
+            } elseif ($Lzx !== null) {
+                $Block = $Lzx->frame($Payload, $Uncompressed);
+                if ($Block === null) {
+                    $this->Truncated = true;
+                    break;
+                }
             } else {
                 $Block = $this->mszip($Payload, $Uncompressed, \substr($Out, -32768));
                 if ($Block === null) {

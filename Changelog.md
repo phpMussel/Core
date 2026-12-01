@@ -245,3 +245,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.30]: Added support for scanning Zstandard compressed files (.zst, .tar.zst, .tzst), including Debian packages that use it, with the same size and time limits as the other decompressors, and partial-scan marking when a limit is reached or a dictionary is required.
 - [2026.11.30]: Added support for BZip2 compressed content in 7z archives, and a BZip2 decoder written in PHP, used when the bz2 extension isn't available (so that .bz2 files, and bzip2 compressed content in phars, are scanned regardless).
 - [2026.12.01]: Added support for scanning Microsoft Cabinet (CAB) files with no compression or MSZIP compression.
+- [2026.12.01]: Added support for LZX compression in Microsoft Cabinet (CAB) files, using a decoder written in PHP (so no extensions are needed), with the same size and time limits as the other decompressors.

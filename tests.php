@@ -1509,6 +1509,8 @@ $Iso = function (string $File, int $Entry = 0, int $Total = 0) use ($TestsPath):
 $IsoOverlap = $Iso('iso_overlap.iso');
 $IsoOverlapLimited = $Iso('iso_overlap.iso', 0, 1000000);
 $IsoLoop = $Iso('iso_loop.iso');
+$IsoZiBomb = $Iso('iso_zibomb.iso');
+$IsoZiBombLimited = $Iso('iso_zibomb.iso', 100000, 1000000);
 $IsoExpect = [
     'iso_rr.iso' => [
         'docs/sub/deep/a_very_long_name_that_exceeds_the_iso_limits_for_sure.bin' => [3000, '7b64cba485d7', ''],
@@ -1528,13 +1530,28 @@ $IsoExpect = [
         'XA.TXT' => [900, 'fb360a6f9c21', ''],
         'a_Long_Case_Sensitive_Name.TXT' => [10, '84d89877f0d4', '']
     ],
-    'iso_raw.iso' => ['RAW.TXT' => [5000, '9612bb76667f', ''], 'VIRUS.TXT' => [653, '8e39388e6e60', '']]
+    'iso_raw.iso' => ['RAW.TXT' => [5000, '9612bb76667f', ''], 'VIRUS.TXT' => [653, '8e39388e6e60', '']],
+    'iso_zisofs.iso' => [
+        'small.txt' => [4, '8950abfda7b7', ''],
+        'virus.txt' => [653, '8e39388e6e60', ''],
+        'zdoc.txt' => [100000, '5f6e4d33b2b9', ''],
+        'zero.bin' => [70536, 'ca0620c5aa7e', '']
+    ],
+    'iso_zivirus.iso' => ['virus.txt' => [653, '8e39388e6e60', '']]
 ];
 foreach ($IsoExpect as $File => $Expected) {
     ksort($Expected);
     if ($Iso($File) !== [0, false, $Expected]) {
         $Fail = $File;
         break;
+    }
+}
+if (!isset($Fail)) {
+    $Handler = new \phpMussel\Core\IsoHandler(file_get_contents($TestsPath . 'iso_zisofs.iso'));
+    while ($Handler->EntryNext()) {
+        if ($Handler->EntryName() === 'zdoc.txt' && $Handler->EntryCompressedSize() >= 50000) {
+            $Fail = 'iso_zisofs.iso (not compressed)';
+        }
     }
 }
 if (isset($Fail)) {
@@ -1547,6 +1564,14 @@ if (isset($Fail)) {
     $Fail = 'iso_overlap.iso (limited)';
 } elseif (array_keys($IsoLoop[2]) !== ['F.TXT']) {
     $Fail = 'iso_loop.iso';
+} elseif (
+    $IsoZiBomb !== [0, true, ['lie.bin' => [0, 'e3b0c44298fc', ''], 'zeros.bin' => [33554432, '83ee47245398', '']]]
+) {
+    $Fail = 'iso_zibomb.iso (unlimited)';
+} elseif (
+    !$IsoZiBombLimited[1] || max(array_column($IsoZiBombLimited[2], 0)) > 100000 || array_sum(array_column($IsoZiBombLimited[2], 0)) > 1000000
+) {
+    $Fail = 'iso_zibomb.iso (limited)';
 } elseif (
     (new \phpMussel\Core\IsoHandler('Not an image.'))->ErrorState !== 2 ||
     \phpMussel\Core\IsoHandler::mightBe(str_repeat("\0", 40000))
@@ -1561,7 +1586,7 @@ unset($Fail);
 
 // Test that damaged images never cause errors (truncations and byte changes, concentrated where the headers are, with limits applied).
 mt_srand(29);
-foreach (['iso_hidden.iso', 'iso_multi.iso', 'iso_raw.iso', 'iso_loop.iso'] as $File) {
+foreach (['iso_hidden.iso', 'iso_multi.iso', 'iso_raw.iso', 'iso_loop.iso', 'iso_zisofs.iso', 'iso_zivirus.iso'] as $File) {
     $Original = file_get_contents($TestsPath . $File);
     $Length = strlen($Original);
     for ($Try = 0; $Try < 250; $Try++) {
@@ -1591,7 +1616,7 @@ foreach (['iso_hidden.iso', 'iso_multi.iso', 'iso_raw.iso', 'iso_loop.iso'] as $
 
 // Test scanning inside ISO images (iso_hidden.iso has the test file in the primary tree only, where the Joliet tree doesn't list it).
 $Found = [];
-foreach (['iso_rr.iso' => true, 'iso_plain.iso' => true, 'iso_hidden.iso' => true, 'iso_raw.iso' => true] as $File => $Expected) {
+foreach (['iso_rr.iso' => true, 'iso_plain.iso' => true, 'iso_hidden.iso' => true, 'iso_raw.iso' => true, 'iso_zivirus.iso' => true] as $File => $Expected) {
     $Scanner->scan($TestsPath . $File, 1);
     $Found[$File] = (strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false) === $Expected;
 }

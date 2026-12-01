@@ -248,3 +248,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.12.01]: Added support for LZX compression in Microsoft Cabinet (CAB) files, using a decoder written in PHP (so no extensions are needed), with the same size and time limits as the other decompressors.
 - [2026.12.01]: Added support for scanning ISO 9660 disc images (including Joliet and Rock Ridge, and raw-sector images), checking every directory tree an image carries, with the same size limits as the other archive handlers.
 - [2026.12.01]: Added support for scanning files compressed with the Unix "compress" utility (.Z, .tar.Z, .taz), using a decoder written in PHP, with the same size and time limits as the other decompressors.
+- [2026.12.01]: Added support for zisofs-compressed files inside ISO 9660 images (files are scanned decompressed, with the same size limits as other archive content).

@@ -3063,6 +3063,10 @@ class Scanner
             $Handler = 'ArHandler';
             $ConType = 'ArFile';
             $this->Loader->InstanceCache['container'] = 'arfile';
+        } elseif (\substr($Data, 0, 4) === CabHandler::SIGNATURE) {
+            $Handler = 'CabHandler';
+            $ConType = 'CabFile';
+            $this->Loader->InstanceCache['container'] = 'cabfile';
         } elseif (PharHandler::mightBe($Data)) {
             /** Whether it's really a phar (and not just a PHP file that mentions the token) is decided by its handler. */
             $Handler = 'PharHandler';
@@ -3233,6 +3237,15 @@ class Scanner
         if ($Handler === 'ArHandler') {
             /** ArHandler can work with data directly. */
             $ArchiveObject = new ArHandler(
+                $Data,
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
+            );
+        }
+
+        /** Handle cabinets. */
+        if ($Handler === 'CabHandler') {
+            $ArchiveObject = new CabHandler(
                 $Data,
                 $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
                 $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])

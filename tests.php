@@ -139,13 +139,28 @@ if (count($Outer) === 1 && $Outer[0][0] === 'ExOleObjStg.bin') {
     }
 }
 if (
-    $Handler->ErrorState !== 0 ||
-    count($Nested) !== 1 ||
-    $Nested[0][0] !== 'Module1.bas' ||
-    strpos($Nested[0][1], "Sub action()\r\n") === false ||
+    $Handler->ErrorState !== 0
+) {
+    $Fail = '$Handler->ErrorState !== 0';
+} elseif (
+    count($Nested) !== 1
+) {
+    $Fail = 'count($Nested) !== 1';
+} elseif (
+    $Nested[0][0] !== 'Module1.bas'
+) {
+    $Fail = '$Nested[0][0] !== \'Module1.bas\'';
+} elseif (
+    strpos($Nested[0][1], "Sub action()\r\n") === false
+) {
+    $Fail = 'strpos($Nested[0][1], "Sub action()\\r\\n") === false';
+} elseif (
     strpos($Nested[0][1], 'eicarPart2 = "C)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"') === false
 ) {
-    echo 'The OLE handler didn\'t return the expected entries.' . PHP_EOL;
+    $Fail = 'strpos($Nested[0][1], \'eicarPart2 = "C)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"\') === false';
+}
+if (isset($Fail)) {
+    echo 'The OLE handler didn\'t return the expected entries.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(8);
 }
 $Handler = new \phpMussel\Core\OleHandler('Not an OLE file.');
@@ -164,30 +179,57 @@ $Count = function (\phpMussel\Core\ArchiveHandler $Handler): array {
     return $Out;
 };
 if (
-    serialize($Count(new \phpMussel\Core\OleHandler($Fixture, 0, 1000))) !== serialize([['ExOleObjStg.bin', 1000]]) ||
-    serialize($Count(new \phpMussel\Core\OleHandler($Fixture, 2000))) !== serialize([['ExOleObjStg.bin', 2000]]) ||
+    serialize($Count(new \phpMussel\Core\OleHandler($Fixture, 0, 1000))) !== serialize([['ExOleObjStg.bin', 1000]])
+) {
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\OleHandler($Fixture, 0, 1000))) !== serialize([[\'ExOleObjStg.bin\', 1000]])';
+} elseif (
+    serialize($Count(new \phpMussel\Core\OleHandler($Fixture, 2000))) !== serialize([['ExOleObjStg.bin', 2000]])
+) {
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\OleHandler($Fixture, 2000))) !== serialize([[\'ExOleObjStg.bin\', 2000]])';
+} elseif (
     serialize($Count(new \phpMussel\Core\OleHandler($Fixture, -1, -1))) !== serialize([['ExOleObjStg.bin', 4608]])
 ) {
-    echo 'The OLE handler didn\'t respect its decompression limits.' . PHP_EOL;
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\OleHandler($Fixture, -1, -1))) !== serialize([[\'ExOleObjStg.bin\', 4608]])';
+}
+if (isset($Fail)) {
+    echo 'The OLE handler didn\'t respect its decompression limits.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(10);
 }
 $Compressed = gzcompress(str_repeat('A', 2000));
 $Pdf = "%PDF-1.5\r2 0 obj\r<</Type/Filespec/UF(b.txt)/EF<</F 3 0 R>>>>\rendobj\r" .
     "3 0 obj\r<</Filter/FlateDecode/Length " . strlen($Compressed) . ">>\rstream\r" . $Compressed . "\rendstream\rendobj\r";
 if (
-    serialize($Count(new \phpMussel\Core\PdfHandler($Pdf))) !== serialize([['b.txt', 2000]]) ||
-    serialize($Count(new \phpMussel\Core\PdfHandler($Pdf, 10))) !== serialize([['b.txt', 10]]) ||
-    serialize($Count(new \phpMussel\Core\PdfHandler($Pdf, 0, 500))) !== serialize([['b.txt', 500]]) ||
+    serialize($Count(new \phpMussel\Core\PdfHandler($Pdf))) !== serialize([['b.txt', 2000]])
+) {
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\PdfHandler($Pdf))) !== serialize([[\'b.txt\', 2000]])';
+} elseif (
+    serialize($Count(new \phpMussel\Core\PdfHandler($Pdf, 10))) !== serialize([['b.txt', 10]])
+) {
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\PdfHandler($Pdf, 10))) !== serialize([[\'b.txt\', 10]])';
+} elseif (
+    serialize($Count(new \phpMussel\Core\PdfHandler($Pdf, 0, 500))) !== serialize([['b.txt', 500]])
+) {
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\PdfHandler($Pdf, 0, 500))) !== serialize([[\'b.txt\', 500]])';
+} elseif (
     serialize($Count(new \phpMussel\Core\PdfHandler($Pdf, -1, -1))) !== serialize([['b.txt', 2000]])
 ) {
-    echo 'The PDF handler didn\'t respect its decompression limits.' . PHP_EOL;
+    $Fail = 'serialize($Count(new \\phpMussel\\Core\\PdfHandler($Pdf, -1, -1))) !== serialize([[\'b.txt\', 2000]])';
+}
+if (isset($Fail)) {
+    echo 'The PDF handler didn\'t respect its decompression limits.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(11);
 }
 if (
-    $Loader->readBytes($Loader->Configuration['files']['max_decompressed_entry_size']) !== 33554432 ||
+    $Loader->readBytes($Loader->Configuration['files']['max_decompressed_entry_size']) !== 33554432
+) {
+    $Fail = '$Loader->readBytes($Loader->Configuration[\'files\'][\'max_decompressed_entry_size\']) !== 33554432';
+} elseif (
     $Loader->readBytes($Loader->Configuration['files']['max_decompressed_total_size']) !== 134217728
 ) {
-    echo 'The decompression limit directives don\'t have the expected default values.' . PHP_EOL;
+    $Fail = '$Loader->readBytes($Loader->Configuration[\'files\'][\'max_decompressed_total_size\']) !== 134217728';
+}
+if (isset($Fail)) {
+    echo 'The decompression limit directives don\'t have the expected default values.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(12);
 }
 
@@ -210,31 +252,79 @@ for ($Count = 0; $Count < 20; $Count++) {
     $Layers = gzencode($Layers);
 }
 if (
-    serialize($Decompress(gzencode('Hello, world!'))) !== serialize([false, 13]) ||
-    serialize($Decompress('Hello, world!')) !== serialize([true, 13]) ||
-    serialize($Decompress(gzencode('AAAA') . gzencode('BBBBBB'))) !== serialize([false, 10]) ||
-    serialize($Decompress(gzencode('AAAA') . gzencode('BBBBBB') . 'junk')) !== serialize([false, 10]) ||
-    serialize($Decompress(gzencode('AAAA') . gzencode('BBBBBB'), 7)) !== serialize([false, 7]) ||
-    serialize($Decompress(gzencode('AAAA') . 'junk')) !== serialize([false, 4]) ||
-    serialize($Decompress($Bomb, 1000)) !== serialize([false, 1000]) ||
-    serialize($Decompress($Bomb, 1048576)) !== serialize([false, 1048576]) ||
-    $Decompress($Layers)[0] !== false ||
+    serialize($Decompress(gzencode('Hello, world!'))) !== serialize([false, 13])
+) {
+    $Fail = 'serialize($Decompress(gzencode(\'Hello, world!\'))) !== serialize([false, 13])';
+} elseif (
+    serialize($Decompress('Hello, world!')) !== serialize([true, 13])
+) {
+    $Fail = 'serialize($Decompress(\'Hello, world!\')) !== serialize([true, 13])';
+} elseif (
+    serialize($Decompress(gzencode('AAAA') . gzencode('BBBBBB'))) !== serialize([false, 10])
+) {
+    $Fail = 'serialize($Decompress(gzencode(\'AAAA\') . gzencode(\'BBBBBB\'))) !== serialize([false, 10])';
+} elseif (
+    serialize($Decompress(gzencode('AAAA') . gzencode('BBBBBB') . 'junk')) !== serialize([false, 10])
+) {
+    $Fail = 'serialize($Decompress(gzencode(\'AAAA\') . gzencode(\'BBBBBB\') . \'junk\')) !== serialize([false, 10])';
+} elseif (
+    serialize($Decompress(gzencode('AAAA') . gzencode('BBBBBB'), 7)) !== serialize([false, 7])
+) {
+    $Fail = 'serialize($Decompress(gzencode(\'AAAA\') . gzencode(\'BBBBBB\'), 7)) !== serialize([false, 7])';
+} elseif (
+    serialize($Decompress(gzencode('AAAA') . 'junk')) !== serialize([false, 4])
+) {
+    $Fail = 'serialize($Decompress(gzencode(\'AAAA\') . \'junk\')) !== serialize([false, 4])';
+} elseif (
+    serialize($Decompress($Bomb, 1000)) !== serialize([false, 1000])
+) {
+    $Fail = 'serialize($Decompress($Bomb, 1000)) !== serialize([false, 1000])';
+} elseif (
+    serialize($Decompress($Bomb, 1048576)) !== serialize([false, 1048576])
+) {
+    $Fail = 'serialize($Decompress($Bomb, 1048576)) !== serialize([false, 1048576])';
+} elseif (
+    $Decompress($Layers)[0] !== false
+) {
+    $Fail = '$Decompress($Layers)[0] !== false';
+} elseif (
     $Decompress($Layers)[1] <= 1
 ) {
-    echo 'The compression handler didn\'t handle GZ data (or limit decompressing) as expected.' . PHP_EOL;
+    $Fail = '$Decompress($Layers)[1] <= 1';
+}
+if (isset($Fail)) {
+    echo 'The compression handler didn\'t handle GZ data (or limit decompressing) as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(13);
 }
 unset($Bomb, $Layers);
 $Lzf = "\x02ABC\x20\x02";
 if (
-    \phpMussel\Core\CompressionHandler::lzfPrefixLength($Lzf, 100) !== 6 ||
-    \phpMussel\Core\CompressionHandler::lzfPrefixLength($Lzf, 5) !== 4 ||
-    \phpMussel\Core\CompressionHandler::lzfPrefixLength($Lzf, 2) !== 0 ||
-    \phpMussel\Core\CompressionHandler::lzfPrefixLength("\x40\x00", 100) !== -1 ||
-    \phpMussel\Core\CompressionHandler::lzfPrefixLength("\x05AB", 100) !== -1 ||
+    \phpMussel\Core\CompressionHandler::lzfPrefixLength($Lzf, 100) !== 6
+) {
+    $Fail = '\\phpMussel\\Core\\CompressionHandler::lzfPrefixLength($Lzf, 100) !== 6';
+} elseif (
+    \phpMussel\Core\CompressionHandler::lzfPrefixLength($Lzf, 5) !== 4
+) {
+    $Fail = '\\phpMussel\\Core\\CompressionHandler::lzfPrefixLength($Lzf, 5) !== 4';
+} elseif (
+    \phpMussel\Core\CompressionHandler::lzfPrefixLength($Lzf, 2) !== 0
+) {
+    $Fail = '\\phpMussel\\Core\\CompressionHandler::lzfPrefixLength($Lzf, 2) !== 0';
+} elseif (
+    \phpMussel\Core\CompressionHandler::lzfPrefixLength("\x40\x00", 100) !== -1
+) {
+    $Fail = '\\phpMussel\\Core\\CompressionHandler::lzfPrefixLength("\\x40\\x00", 100) !== -1';
+} elseif (
+    \phpMussel\Core\CompressionHandler::lzfPrefixLength("\x05AB", 100) !== -1
+) {
+    $Fail = '\\phpMussel\\Core\\CompressionHandler::lzfPrefixLength("\\x05AB", 100) !== -1';
+} elseif (
     \phpMussel\Core\CompressionHandler::lzfPrefixLength('Hello, world!', 100) !== -1
 ) {
-    echo 'The compression handler didn\'t work out the extent of LZF data as expected.' . PHP_EOL;
+    $Fail = '\\phpMussel\\Core\\CompressionHandler::lzfPrefixLength(\'Hello, world!\', 100) !== -1';
+}
+if (isset($Fail)) {
+    echo 'The compression handler didn\'t work out the extent of LZF data as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(14);
 }
 if (function_exists('lzf_decompress')) {
@@ -272,15 +362,36 @@ for ($Count = 0; $Count < 20; $Count++) {
     $Layers = gzencode($Layers);
 }
 if (
-    $Flags($Bomb) !== false ||
-    $Flags($Bomb, 5000) !== false ||
-    $Flags($Bomb, 4999) !== true ||
-    $Flags(gzencode('AAAA') . gzencode('BBBBBB'), 4) !== true ||
-    $Flags(gzencode('AAAA') . gzencode('BBBBBB'), 10) !== false ||
-    $Flags('Hello, world!') !== false ||
+    $Flags($Bomb) !== false
+) {
+    $Fail = '$Flags($Bomb) !== false';
+} elseif (
+    $Flags($Bomb, 5000) !== false
+) {
+    $Fail = '$Flags($Bomb, 5000) !== false';
+} elseif (
+    $Flags($Bomb, 4999) !== true
+) {
+    $Fail = '$Flags($Bomb, 4999) !== true';
+} elseif (
+    $Flags(gzencode('AAAA') . gzencode('BBBBBB'), 4) !== true
+) {
+    $Fail = '$Flags(gzencode(\'AAAA\') . gzencode(\'BBBBBB\'), 4) !== true';
+} elseif (
+    $Flags(gzencode('AAAA') . gzencode('BBBBBB'), 10) !== false
+) {
+    $Fail = '$Flags(gzencode(\'AAAA\') . gzencode(\'BBBBBB\'), 10) !== false';
+} elseif (
+    $Flags('Hello, world!') !== false
+) {
+    $Fail = '$Flags(\'Hello, world!\') !== false';
+} elseif (
     $Flags($Layers) !== true
 ) {
-    echo 'The compression handler didn\'t report truncation as expected.' . PHP_EOL;
+    $Fail = '$Flags($Layers) !== true';
+}
+if (isset($Fail)) {
+    echo 'The compression handler didn\'t report truncation as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(17);
 }
 unset($Bomb, $Layers);
@@ -303,15 +414,36 @@ $PdfFlag = function (int $Stream, int $Total = 0) use ($Pdf): bool {
     return $Handler->Truncated;
 };
 if (
-    $Ole(0) !== false ||
-    $Ole(1000) !== true ||
-    $Ole(0, 1000) !== true ||
-    $PdfFlag(0) !== false ||
-    $PdfFlag(2000) !== false ||
-    $PdfFlag(10) !== true ||
+    $Ole(0) !== false
+) {
+    $Fail = '$Ole(0) !== false';
+} elseif (
+    $Ole(1000) !== true
+) {
+    $Fail = '$Ole(1000) !== true';
+} elseif (
+    $Ole(0, 1000) !== true
+) {
+    $Fail = '$Ole(0, 1000) !== true';
+} elseif (
+    $PdfFlag(0) !== false
+) {
+    $Fail = '$PdfFlag(0) !== false';
+} elseif (
+    $PdfFlag(2000) !== false
+) {
+    $Fail = '$PdfFlag(2000) !== false';
+} elseif (
+    $PdfFlag(10) !== true
+) {
+    $Fail = '$PdfFlag(10) !== true';
+} elseif (
     $PdfFlag(0, 500) !== true
 ) {
-    echo 'The OLE or PDF handler didn\'t report truncation as expected.' . PHP_EOL;
+    $Fail = '$PdfFlag(0, 500) !== true';
+}
+if (isset($Fail)) {
+    echo 'The OLE or PDF handler didn\'t report truncation as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(18);
 }
 
@@ -324,15 +456,36 @@ $PartialReasons = array_values($Loader->ScanResultsPartial);
 $Loader->Configuration['files']['scannable_threshold'] = $Original;
 $Full = $Scanner->scan($TestsPath . 'samples/hello.txt', 1);
 if (
-    !$PartialFlag ||
-    $PartialReasons !== [['scannable_threshold']] ||
-    $Loader->InstanceCache['PartialScans'] !== 0 ||
-    $Scanner->wasPartial() ||
-    $Loader->ScanResultsPartial !== [] ||
-    array_values($Partial) !== [1] ||
+    !$PartialFlag
+) {
+    $Fail = '!$PartialFlag';
+} elseif (
+    $PartialReasons !== [['scannable_threshold']]
+) {
+    $Fail = '$PartialReasons !== [[\'scannable_threshold\']]';
+} elseif (
+    $Loader->InstanceCache['PartialScans'] !== 0
+) {
+    $Fail = '$Loader->InstanceCache[\'PartialScans\'] !== 0';
+} elseif (
+    $Scanner->wasPartial()
+) {
+    $Fail = '$Scanner->wasPartial()';
+} elseif (
+    $Loader->ScanResultsPartial !== []
+) {
+    $Fail = '$Loader->ScanResultsPartial !== []';
+} elseif (
+    array_values($Partial) !== [1]
+) {
+    $Fail = 'array_values($Partial) !== [1]';
+} elseif (
     array_values($Full) !== [1]
 ) {
-    echo 'The scanner didn\'t record partial scans as expected.' . PHP_EOL;
+    $Fail = 'array_values($Full) !== [1]';
+}
+if (isset($Fail)) {
+    echo 'The scanner didn\'t record partial scans as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(19);
 }
 
@@ -361,10 +514,16 @@ $Scanner->scan($TestsPath . 'ole_encrypted.ole', 1);
 $Blocked = $Loader->ScanResultsPartial;
 $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
 if (
-    $Reasons !== ['samples/encrypted.zip' => [['encrypted']], 'ole_encrypted.ole' => [['encrypted']], 'samples/hello.txt' => []] ||
+    $Reasons !== ['samples/encrypted.zip' => [['encrypted']], 'ole_encrypted.ole' => [['encrypted']], 'samples/hello.txt' => []]
+) {
+    $Fail = '$Reasons !== [\'samples/encrypted.zip\' => [[\'encrypted\']], \'ole_encrypted.ole\' => [[\'encrypted\']], \'samples/hello.txt\' => []]';
+} elseif (
     count($Blocked) !== 1
 ) {
-    echo 'The scanner didn\'t record encrypted content as partial as expected.' . PHP_EOL;
+    $Fail = 'count($Blocked) !== 1';
+}
+if (isset($Fail)) {
+    echo 'The scanner didn\'t record encrypted content as partial as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(22);
 }
 
@@ -380,14 +539,32 @@ while ($Handler->EntryNext()) {
     $Found[$Handler->EntryName()] = $Handler->EntryRead();
 }
 if (
-    $Handler->ErrorState !== 0 ||
-    count($Found) !== 1 ||
-    !isset($Found['PDFObjectStream']) ||
-    strpos($Found['PDFObjectStream'], '/Launch') === false ||
-    strpos($Found['PDFObjectStream'], '/OpenAction') === false ||
+    $Handler->ErrorState !== 0
+) {
+    $Fail = '$Handler->ErrorState !== 0';
+} elseif (
+    count($Found) !== 1
+) {
+    $Fail = 'count($Found) !== 1';
+} elseif (
+    !isset($Found['PDFObjectStream'])
+) {
+    $Fail = '!isset($Found[\'PDFObjectStream\'])';
+} elseif (
+    strpos($Found['PDFObjectStream'], '/Launch') === false
+) {
+    $Fail = 'strpos($Found[\'PDFObjectStream\'], \'/Launch\') === false';
+} elseif (
+    strpos($Found['PDFObjectStream'], '/OpenAction') === false
+) {
+    $Fail = 'strpos($Found[\'PDFObjectStream\'], \'/OpenAction\') === false';
+} elseif (
     strpos($Pdf, '/Launch') !== false
 ) {
-    echo 'The PDF handler didn\'t expose the content of object streams as expected.' . PHP_EOL;
+    $Fail = 'strpos($Pdf, \'/Launch\') !== false';
+}
+if (isset($Fail)) {
+    echo 'The PDF handler didn\'t expose the content of object streams as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(23);
 }
 
@@ -399,17 +576,44 @@ while ($Handler->EntryNext()) {
 }
 ksort($Found);
 if (
-    $Handler->ErrorState !== 0 ||
-    array_keys($Found) !== ['Ole10Native.bin', 'Package.bin', 'evil.exe'] ||
-    substr($Found['evil.exe'], 0, 2) !== 'MZ' ||
-    strlen($Found['evil.exe']) !== 132 ||
-    $Found['Ole10Native.bin'] !== 'junk' ||
-    substr($Found['Package.bin'], 0, 4) !== "PK\x03\x04" ||
-    \phpMussel\Core\OleHandler::parseOle10Native('') !== ['', ''] ||
-    \phpMussel\Core\OleHandler::parseOle10Native("\xff\xff\xff\xff\x02\x00a\0b\0") !== ['b', "\x02\x00a\0b\0"] ||
+    $Handler->ErrorState !== 0
+) {
+    $Fail = '$Handler->ErrorState !== 0';
+} elseif (
+    array_keys($Found) !== ['Ole10Native.bin', 'Package.bin', 'evil.exe']
+) {
+    $Fail = 'array_keys($Found) !== [\'Ole10Native.bin\', \'Package.bin\', \'evil.exe\']';
+} elseif (
+    substr($Found['evil.exe'], 0, 2) !== 'MZ'
+) {
+    $Fail = 'substr($Found[\'evil.exe\'], 0, 2) !== \'MZ\'';
+} elseif (
+    strlen($Found['evil.exe']) !== 132
+) {
+    $Fail = 'strlen($Found[\'evil.exe\']) !== 132';
+} elseif (
+    $Found['Ole10Native.bin'] !== 'junk'
+) {
+    $Fail = '$Found[\'Ole10Native.bin\'] !== \'junk\'';
+} elseif (
+    substr($Found['Package.bin'], 0, 4) !== "PK\x03\x04"
+) {
+    $Fail = 'substr($Found[\'Package.bin\'], 0, 4) !== "PK\\x03\\x04"';
+} elseif (
+    \phpMussel\Core\OleHandler::parseOle10Native('') !== ['', '']
+) {
+    $Fail = '\\phpMussel\\Core\\OleHandler::parseOle10Native(\'\') !== [\'\', \'\']';
+} elseif (
+    \phpMussel\Core\OleHandler::parseOle10Native("\xff\xff\xff\xff\x02\x00a\0b\0") !== ['b', "\x02\x00a\0b\0"]
+) {
+    $Fail = '\\phpMussel\\Core\\OleHandler::parseOle10Native("\\xff\\xff\\xff\\xff\\x02\\x00a\\0b\\0") !== [\'b\', "\\x02\\x00a\\0b\\0"]';
+} elseif (
     \phpMussel\Core\OleHandler::parseOle10Native("\x20\0\0\0\x02\0..\\..\\x.exe\0\0\0\0\0\0\0\0\0\xff\xff\xff\x7f")[0] !== '..\\..\\x.exe'
 ) {
-    echo 'The OLE handler didn\'t expose embedded objects as expected.' . PHP_EOL;
+    $Fail = '\\phpMussel\\Core\\OleHandler::parseOle10Native("\\x20\\0\\0\\0\\x02\\0..\\\\..\\\\x.exe\\0\\0\\0\\0\\0\\0\\0\\0\\0\\xff\\xff\\xff\\x7f")[0] !== \'..\\\\..\\\\x.exe\'';
+}
+if (isset($Fail)) {
+    echo 'The OLE handler didn\'t expose embedded objects as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(24);
 }
 
@@ -445,13 +649,28 @@ $LateOut = $Late->decodeLzma2($Lzma2);
 $Damaged = new \phpMussel\Core\LzmaDecoder(1 << 24);
 $DamagedOut = $Damaged->decodeLzma2(substr($Lzma2, 0, 20000));
 if (
-    hash('sha256', $Decoded) !== '77a615d9b450124624c4c13b1d27820da66aa16997ee61b45152455349c9a894' ||
-    $Decoder->Truncated || $Decoder->Corrupt ||
-    strlen($Capped->decodeLzma2($Lzma2)) !== 5000 || !$Capped->Truncated ||
-    !$Late->Truncated || strlen($LateOut) >= strlen($Decoded) ||
+    hash('sha256', $Decoded) !== '77a615d9b450124624c4c13b1d27820da66aa16997ee61b45152455349c9a894'
+) {
+    $Fail = 'hash(\'sha256\', $Decoded) !== \'77a615d9b450124624c4c13b1d27820da66aa16997ee61b45152455349c9a894\'';
+} elseif (
+    $Decoder->Truncated || $Decoder->Corrupt
+) {
+    $Fail = '$Decoder->Truncated || $Decoder->Corrupt';
+} elseif (
+    strlen($Capped->decodeLzma2($Lzma2)) !== 5000 || !$Capped->Truncated
+) {
+    $Fail = 'strlen($Capped->decodeLzma2($Lzma2)) !== 5000 || !$Capped->Truncated';
+} elseif (
+    !$Late->Truncated || strlen($LateOut) >= strlen($Decoded)
+) {
+    $Fail = '!$Late->Truncated || strlen($LateOut) >= strlen($Decoded)';
+} elseif (
     !$Damaged->Corrupt || strlen($DamagedOut) >= strlen($Decoded) || strncmp($DamagedOut, $Decoded, strlen($DamagedOut)) !== 0
 ) {
-    echo 'The LZMA decoder didn\'t behave as expected.' . PHP_EOL;
+    $Fail = '!$Damaged->Corrupt || strlen($DamagedOut) >= strlen($Decoded) || strncmp($DamagedOut, $Decoded, strlen($DamagedOut)) !== 0';
+}
+if (isset($Fail)) {
+    echo 'The LZMA decoder didn\'t behave as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(26);
 }
 
@@ -502,12 +721,24 @@ $Expect = [
     ['wave.raw', false, false, 'b29fb6dabc38', 3000, '1d7b09cc']
 ];
 if (
-    $SevenZip('7z_filters.7z') !== [0, false, $Expect] ||
-    $SevenZip('7z_plain.7z') !== [0, false, $Expect] ||
-    $SevenZip('7z_encrypted.7z') !== [0, false, [['secret.txt', false, true, 'e3b0c44298fc', 0, '']]] ||
+    $SevenZip('7z_filters.7z') !== [0, false, $Expect]
+) {
+    $Fail = '$SevenZip(\'7z_filters.7z\') !== [0, false, $Expect]';
+} elseif (
+    $SevenZip('7z_plain.7z') !== [0, false, $Expect]
+) {
+    $Fail = '$SevenZip(\'7z_plain.7z\') !== [0, false, $Expect]';
+} elseif (
+    $SevenZip('7z_encrypted.7z') !== [0, false, [['secret.txt', false, true, 'e3b0c44298fc', 0, '']]]
+) {
+    $Fail = '$SevenZip(\'7z_encrypted.7z\') !== [0, false, [[\'secret.txt\', false, true, \'e3b0c44298fc\', 0, \'\']]]';
+} elseif (
     (new \phpMussel\Core\SevenZipHandler('Not a 7z file.'))->ErrorState !== 2
 ) {
-    echo 'The 7z handler didn\'t read the archives as expected.' . PHP_EOL;
+    $Fail = '(new \\phpMussel\\Core\\SevenZipHandler(\'Not a 7z file.\'))->ErrorState !== 2';
+}
+if (isset($Fail)) {
+    echo 'The 7z handler didn\'t read the archives as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(27);
 }
 
@@ -516,13 +747,28 @@ $Bomb = $SevenZip('7z_bomb.7z', 0, 1048576);
 $BombSizes = array_column($Bomb[2], 4);
 $Capped = $SevenZip('7z_filters.7z', 1000);
 if (
-    $Bomb[0] !== 0 || !$Bomb[1] ||
-    array_sum($BombSizes) > 1048576 ||
-    !$Capped[1] ||
-    max(array_column($Capped[2], 4)) !== 1000 ||
+    $Bomb[0] !== 0 || !$Bomb[1]
+) {
+    $Fail = '$Bomb[0] !== 0 || !$Bomb[1]';
+} elseif (
+    array_sum($BombSizes) > 1048576
+) {
+    $Fail = 'array_sum($BombSizes) > 1048576';
+} elseif (
+    !$Capped[1]
+) {
+    $Fail = '!$Capped[1]';
+} elseif (
+    max(array_column($Capped[2], 4)) !== 1000
+) {
+    $Fail = 'max(array_column($Capped[2], 4)) !== 1000';
+} elseif (
     in_array($Capped[2][5][5], [''], true) === false
 ) {
-    echo 'The 7z handler didn\'t enforce its limits as expected.' . PHP_EOL;
+    $Fail = 'in_array($Capped[2][5][5], [\'\'], true) === false';
+}
+if (isset($Fail)) {
+    echo 'The 7z handler didn\'t enforce its limits as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(28);
 }
 
@@ -563,13 +809,28 @@ $Scanner->scan($TestsPath . '7z_encrypted.7z', 1);
 $Blocked = implode(' ', $Loader->ScanResultsText);
 $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
 if (
-    strpos($Found, 'phpMussel-Testfile.General.Standard') === false ||
-    $NotBlocked[0] !== [['encrypted']] ||
-    strpos($NotBlocked[1], 'encrypted') !== false ||
-    strpos($Blocked, 'phpMussel-Testfile') !== false ||
+    strpos($Found, 'phpMussel-Testfile.General.Standard') === false
+) {
+    $Fail = 'strpos($Found, \'phpMussel-Testfile.General.Standard\') === false';
+} elseif (
+    $NotBlocked[0] !== [['encrypted']]
+) {
+    $Fail = '$NotBlocked[0] !== [[\'encrypted\']]';
+} elseif (
+    strpos($NotBlocked[1], 'encrypted') !== false
+) {
+    $Fail = 'strpos($NotBlocked[1], \'encrypted\') !== false';
+} elseif (
+    strpos($Blocked, 'phpMussel-Testfile') !== false
+) {
+    $Fail = 'strpos($Blocked, \'phpMussel-Testfile\') !== false';
+} elseif (
     stripos($Blocked, 'encrypted') === false
 ) {
-    echo 'The scanner didn\'t scan 7z archives as expected.' . PHP_EOL;
+    $Fail = 'stripos($Blocked, \'encrypted\') === false';
+}
+if (isset($Fail)) {
+    echo 'The scanner didn\'t scan 7z archives as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(30);
 }
 
@@ -584,17 +845,44 @@ $Decompress = function (string $File, int $Max = 0) use ($TestsPath): array {
 $Bomb = $Decompress('xz_bomb.xz', 1048576);
 $Ia64 = $Decompress('xz_ia64.xz');
 if (
-    $Decompress('xz_text.xz') !== [$Text, false, false, 3690] ||
-    $Decompress('xz_blocks.xz') !== [$Text, false, false, 3690] ||
-    $Decompress('xz_multi.xz') !== ['7ce4c24258ccc203e286f58943b9e889417a60f44c8bd8e47252d5465466c889', false, false, 6190] ||
-    $Decompress('xz_chain.xz') !== [$Exe, false, false, 2500] ||
-    $Decompress('lzma_text.lzma') !== [$Text, false, false, 3690] ||
-    $Decompress('lzma_odd.lzma') !== [$Text, false, false, 3690] ||
-    $Bomb[3] > 1048576 || !$Bomb[1] || $Bomb[2] ||
-    $Decompress('xz_bomb.xz')[3] !== 3145728 ||
+    $Decompress('xz_text.xz') !== [$Text, false, false, 3690]
+) {
+    $Fail = '$Decompress(\'xz_text.xz\') !== [$Text, false, false, 3690]';
+} elseif (
+    $Decompress('xz_blocks.xz') !== [$Text, false, false, 3690]
+) {
+    $Fail = '$Decompress(\'xz_blocks.xz\') !== [$Text, false, false, 3690]';
+} elseif (
+    $Decompress('xz_multi.xz') !== ['7ce4c24258ccc203e286f58943b9e889417a60f44c8bd8e47252d5465466c889', false, false, 6190]
+) {
+    $Fail = '$Decompress(\'xz_multi.xz\') !== [\'7ce4c24258ccc203e286f58943b9e889417a60f44c8bd8e47252d5465466c889\', false, false, 6190]';
+} elseif (
+    $Decompress('xz_chain.xz') !== [$Exe, false, false, 2500]
+) {
+    $Fail = '$Decompress(\'xz_chain.xz\') !== [$Exe, false, false, 2500]';
+} elseif (
+    $Decompress('lzma_text.lzma') !== [$Text, false, false, 3690]
+) {
+    $Fail = '$Decompress(\'lzma_text.lzma\') !== [$Text, false, false, 3690]';
+} elseif (
+    $Decompress('lzma_odd.lzma') !== [$Text, false, false, 3690]
+) {
+    $Fail = '$Decompress(\'lzma_odd.lzma\') !== [$Text, false, false, 3690]';
+} elseif (
+    $Bomb[3] > 1048576 || !$Bomb[1] || $Bomb[2]
+) {
+    $Fail = '$Bomb[3] > 1048576 || !$Bomb[1] || $Bomb[2]';
+} elseif (
+    $Decompress('xz_bomb.xz')[3] !== 3145728
+) {
+    $Fail = '$Decompress(\'xz_bomb.xz\')[3] !== 3145728';
+} elseif (
     !$Ia64[1] || !$Ia64[2] || $Ia64[0] !== hash_file('sha256', $TestsPath . 'xz_ia64.xz')
 ) {
-    echo 'The xz or lzma decompression didn\'t produce the expected results.' . PHP_EOL;
+    $Fail = '!$Ia64[1] || !$Ia64[2] || $Ia64[0] !== hash_file(\'sha256\', $TestsPath . \'xz_ia64.xz\')';
+}
+if (isset($Fail)) {
+    echo 'The xz or lzma decompression didn\'t produce the expected results.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(33);
 }
 
@@ -667,18 +955,48 @@ $Meta = (new \phpMussel\Core\PharHandler(file_get_contents($TestsPath . 'phar_pl
 $Meta->EntryNext();
 $Meta->EntryNext();
 if (
-    $PharPlain[0] !== 0 || $PharPlain[1] ||
-    array_column($PharPlain[2], 0) !== ['.phar/stub.php', '.phar/metadata', '.phar/metadata/hello.txt', 'hello.txt', 'src/code.php', 'virus.txt'] ||
-    array_column($PharPlain[2], 1) !== [72, 105, 25, 14, 17, 653] ||
-    array_column($PharPlain[2], 2) !== ['ok', '-', '-', 'ok', 'ok', 'ok'] ||
-    $PharGz[0] !== 0 || $PharGz[1] ||
-    array_column($PharGz[2], 1) !== [72, 105, 25, 1400, 653] ||
-    array_column($PharGz[2], 2) !== ['ok', '-', '-', 'ok', 'ok'] ||
-    $PharBomb[0] !== 0 || !$PharBomb[1] || $PharBomb[2][1][1] > 1048576 || $PharBomb[2][1][2] !== '-' ||
-    !$PharTotal[1] ||
+    $PharPlain[0] !== 0 || $PharPlain[1]
+) {
+    $Fail = '$PharPlain[0] !== 0 || $PharPlain[1]';
+} elseif (
+    array_column($PharPlain[2], 0) !== ['.phar/stub.php', '.phar/metadata', '.phar/metadata/hello.txt', 'hello.txt', 'src/code.php', 'virus.txt']
+) {
+    $Fail = 'array_column($PharPlain[2], 0) !== [\'.phar/stub.php\', \'.phar/metadata\', \'.phar/metadata/hello.txt\', \'hello.txt\', \'src/code.php\', \'virus.txt\']';
+} elseif (
+    array_column($PharPlain[2], 1) !== [72, 105, 25, 14, 17, 653]
+) {
+    $Fail = 'array_column($PharPlain[2], 1) !== [72, 105, 25, 14, 17, 653]';
+} elseif (
+    array_column($PharPlain[2], 2) !== ['ok', '-', '-', 'ok', 'ok', 'ok']
+) {
+    $Fail = 'array_column($PharPlain[2], 2) !== [\'ok\', \'-\', \'-\', \'ok\', \'ok\', \'ok\']';
+} elseif (
+    $PharGz[0] !== 0 || $PharGz[1]
+) {
+    $Fail = '$PharGz[0] !== 0 || $PharGz[1]';
+} elseif (
+    array_column($PharGz[2], 1) !== [72, 105, 25, 1400, 653]
+) {
+    $Fail = 'array_column($PharGz[2], 1) !== [72, 105, 25, 1400, 653]';
+} elseif (
+    array_column($PharGz[2], 2) !== ['ok', '-', '-', 'ok', 'ok']
+) {
+    $Fail = 'array_column($PharGz[2], 2) !== [\'ok\', \'-\', \'-\', \'ok\', \'ok\']';
+} elseif (
+    $PharBomb[0] !== 0 || !$PharBomb[1] || $PharBomb[2][1][1] > 1048576 || $PharBomb[2][1][2] !== '-'
+) {
+    $Fail = '$PharBomb[0] !== 0 || !$PharBomb[1] || $PharBomb[2][1][1] > 1048576 || $PharBomb[2][1][2] !== \'-\'';
+} elseif (
+    !$PharTotal[1]
+) {
+    $Fail = '!$PharTotal[1]';
+} elseif (
     $Meta->EntryName() !== '.phar/metadata' || strpos($Meta->EntryRead(), 'O:11:"ArrayObject"') === false
 ) {
-    echo 'The phar handler didn\'t produce the expected results.' . PHP_EOL;
+    $Fail = '$Meta->EntryName() !== \'.phar/metadata\' || strpos($Meta->EntryRead(), \'O:11:"ArrayObject"\') === false';
+}
+if (isset($Fail)) {
+    echo 'The phar handler didn\'t produce the expected results.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(38);
 }
 
@@ -725,14 +1043,32 @@ $ArCap = $Pharlike('ArHandler', 'ar_gnu.a', 100);
 $Arlen = strlen(file_get_contents($TestsPath . 'ar_gnu.a'));
 $ArData = file_get_contents($TestsPath . 'ar_gnu.a');
 if (
-    $ArGnu !== [0, false, [['hello.txt', 14, '-'], ['a_rather_long_member_name.txt', 15, '-'], ['virus.txt', 653, '-']]] ||
-    $ArBsd !== [0, false, [['hello world.txt', 12, '-'], ['virus.txt', 653, '-']]] ||
-    $Deb[0] !== 0 || $Deb[1] || array_column($Deb[2], 0) !== ['debian-binary', 'control.tar.xz', 'data.tar.xz'] ||
-    !$ArCap[1] || $ArCap[2][2][1] !== 100 ||
-    (new \phpMussel\Core\ArHandler('!<thin>' . "\n" . str_repeat("\0", 100)))->ErrorState !== 2 ||
+    $ArGnu !== [0, false, [['hello.txt', 14, '-'], ['a_rather_long_member_name.txt', 15, '-'], ['virus.txt', 653, '-']]]
+) {
+    $Fail = '$ArGnu !== [0, false, [[\'hello.txt\', 14, \'-\'], [\'a_rather_long_member_name.txt\', 15, \'-\'], [\'virus.txt\', 653, \'-\']]]';
+} elseif (
+    $ArBsd !== [0, false, [['hello world.txt', 12, '-'], ['virus.txt', 653, '-']]]
+) {
+    $Fail = '$ArBsd !== [0, false, [[\'hello world.txt\', 12, \'-\'], [\'virus.txt\', 653, \'-\']]]';
+} elseif (
+    $Deb[0] !== 0 || $Deb[1] || array_column($Deb[2], 0) !== ['debian-binary', 'control.tar.xz', 'data.tar.xz']
+) {
+    $Fail = '$Deb[0] !== 0 || $Deb[1] || array_column($Deb[2], 0) !== [\'debian-binary\', \'control.tar.xz\', \'data.tar.xz\']';
+} elseif (
+    !$ArCap[1] || $ArCap[2][2][1] !== 100
+) {
+    $Fail = '!$ArCap[1] || $ArCap[2][2][1] !== 100';
+} elseif (
+    (new \phpMussel\Core\ArHandler('!<thin>' . "\n" . str_repeat("\0", 100)))->ErrorState !== 2
+) {
+    $Fail = '(new \\phpMussel\\Core\\ArHandler(\'!<thin>\' . "\\n" . str_repeat("\\0", 100)))->ErrorState !== 2';
+} elseif (
     (new \phpMussel\Core\ArHandler('Not an archive.'))->ErrorState !== 2
 ) {
-    echo 'The ar handler didn\'t produce the expected results.' . PHP_EOL;
+    $Fail = '(new \\phpMussel\\Core\\ArHandler(\'Not an archive.\'))->ErrorState !== 2';
+}
+if (isset($Fail)) {
+    echo 'The ar handler didn\'t produce the expected results.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(41);
 }
 mt_srand(12);
@@ -780,19 +1116,52 @@ $ZstdCut = $ZstdDecoder->decode(file_get_contents($TestsPath . 'zst_text.zst'));
 $ZstdDictDecoder = new \phpMussel\Core\ZstdDecoder(1048576);
 $ZstdDictDecoder->decode(file_get_contents($TestsPath . 'zst_dict.zst'));
 if (
-    $Zstd('zst_text.zst') !== [$ZstdText, false, false, 25629] ||
-    $Zstd('zst_one.zst') !== [$ZstdText, false, false, 25629] ||
-    $Zstd('zst_multi.zst') !== [$ZstdText, false, false, 25629] ||
-    $Zstd('zst_raw.zst') !== ['87a9e0aaf3c81f80d079d3a1d5ee63e55c1e0ab31cdad954ec8c4492698450cc', false, false, 3000] ||
-    $Zstd('zst_virus.zst')[0] !== $ZstdVirus ||
-    $Zstd('zst_virus.tar.zst')[3] !== 10240 ||
-    $Zstd('zst_bomb.zst')[3] !== 3145728 || $Zstd('zst_bomb.zst')[1] ||
-    $ZstdBomb[3] > 1048576 || !$ZstdBomb[1] || $ZstdBomb[2] ||
-    !$ZstdDict[1] || !$ZstdDict[2] || !$ZstdDictDecoder->Dictionary || $ZstdDictDecoder->Corrupt ||
-    !$ZstdCut || strlen($ZstdCut) >= 25629 ||
+    $Zstd('zst_text.zst') !== [$ZstdText, false, false, 25629]
+) {
+    $Fail = '$Zstd(\'zst_text.zst\') !== [$ZstdText, false, false, 25629]';
+} elseif (
+    $Zstd('zst_one.zst') !== [$ZstdText, false, false, 25629]
+) {
+    $Fail = '$Zstd(\'zst_one.zst\') !== [$ZstdText, false, false, 25629]';
+} elseif (
+    $Zstd('zst_multi.zst') !== [$ZstdText, false, false, 25629]
+) {
+    $Fail = '$Zstd(\'zst_multi.zst\') !== [$ZstdText, false, false, 25629]';
+} elseif (
+    $Zstd('zst_raw.zst') !== ['87a9e0aaf3c81f80d079d3a1d5ee63e55c1e0ab31cdad954ec8c4492698450cc', false, false, 3000]
+) {
+    $Fail = '$Zstd(\'zst_raw.zst\') !== [\'87a9e0aaf3c81f80d079d3a1d5ee63e55c1e0ab31cdad954ec8c4492698450cc\', false, false, 3000]';
+} elseif (
+    $Zstd('zst_virus.zst')[0] !== $ZstdVirus
+) {
+    $Fail = '$Zstd(\'zst_virus.zst\')[0] !== $ZstdVirus';
+} elseif (
+    $Zstd('zst_virus.tar.zst')[3] !== 10240
+) {
+    $Fail = '$Zstd(\'zst_virus.tar.zst\')[3] !== 10240';
+} elseif (
+    $Zstd('zst_bomb.zst')[3] !== 3145728 || $Zstd('zst_bomb.zst')[1]
+) {
+    $Fail = '$Zstd(\'zst_bomb.zst\')[3] !== 3145728 || $Zstd(\'zst_bomb.zst\')[1]';
+} elseif (
+    $ZstdBomb[3] > 1048576 || !$ZstdBomb[1] || $ZstdBomb[2]
+) {
+    $Fail = '$ZstdBomb[3] > 1048576 || !$ZstdBomb[1] || $ZstdBomb[2]';
+} elseif (
+    !$ZstdDict[1] || !$ZstdDict[2] || !$ZstdDictDecoder->Dictionary || $ZstdDictDecoder->Corrupt
+) {
+    $Fail = '!$ZstdDict[1] || !$ZstdDict[2] || !$ZstdDictDecoder->Dictionary || $ZstdDictDecoder->Corrupt';
+} elseif (
+    !$ZstdCut || strlen($ZstdCut) >= 25629
+) {
+    $Fail = '!$ZstdCut || strlen($ZstdCut) >= 25629';
+} elseif (
     \phpMussel\Core\ZstdDecoder::looksLikeZstd('Not zstd data') || !\phpMussel\Core\ZstdDecoder::looksLikeZstd("\x28\xB5\x2F\xFD\0")
 ) {
-    echo 'The zstd decompression didn\'t produce the expected results.' . PHP_EOL;
+    $Fail = '\\phpMussel\\Core\\ZstdDecoder::looksLikeZstd(\'Not zstd data\') || !\\phpMussel\\Core\\ZstdDecoder::looksLikeZstd("\\x28\\xB5\\x2F\\xFD\\0")';
+}
+if (isset($Fail)) {
+    echo 'The zstd decompression didn\'t produce the expected results.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(44);
 }
 
@@ -849,16 +1218,40 @@ $BzBombFull = $Bz('bz_bomb.bz2');
 $BzOk = [[$BzText, false, false, 148587], [$BzText, false, false, 148587]];
 $BzVirus = $Bz('bz_virus.bz2');
 if (
-    $Bz('bz_text.bz2') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]] ||
-    $Bz('bz_multi.bz2') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]] ||
-    $BzVirus[0][0] !== hash_file('sha256', $Samples . DIRECTORY_SEPARATOR . 'general_standard_testfile.txt') ||
-    $BzVirus[1][0] !== $BzVirus[0][0] ||
-    $Bz('bz_virus.tar.bz2')[0][3] !== 10240 ||
-    $BzBombFull[0][3] !== 3145728 || $BzBombFull[0][1] || $BzBombFull[1][3] !== 3145728 ||
-    $BzBomb[0][3] > 1048576 || !$BzBomb[0][1] || !$BzBomb[1][1] || $BzBomb[1][3] > 1048576 ||
+    $Bz('bz_text.bz2') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]]
+) {
+    $Fail = '$Bz(\'bz_text.bz2\') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]]';
+} elseif (
+    $Bz('bz_multi.bz2') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]]
+) {
+    $Fail = '$Bz(\'bz_multi.bz2\') !== [[$BzText, false, false, 148587], [$BzText, false, false, 148587]]';
+} elseif (
+    $BzVirus[0][0] !== hash_file('sha256', $Samples . DIRECTORY_SEPARATOR . 'general_standard_testfile.txt')
+) {
+    $Fail = '$BzVirus[0][0] !== hash_file(\'sha256\', $Samples . DIRECTORY_SEPARATOR . \'general_standard_testfile.txt\')';
+} elseif (
+    $BzVirus[1][0] !== $BzVirus[0][0]
+) {
+    $Fail = '$BzVirus[1][0] !== $BzVirus[0][0]';
+} elseif (
+    $Bz('bz_virus.tar.bz2')[0][3] !== 10240
+) {
+    $Fail = '$Bz(\'bz_virus.tar.bz2\')[0][3] !== 10240';
+} elseif (
+    $BzBombFull[0][3] !== 3145728 || $BzBombFull[0][1] || $BzBombFull[1][3] !== 3145728
+) {
+    $Fail = '$BzBombFull[0][3] !== 3145728 || $BzBombFull[0][1] || $BzBombFull[1][3] !== 3145728';
+} elseif (
+    $BzBomb[0][3] > 1048576 || !$BzBomb[0][1] || !$BzBomb[1][1] || $BzBomb[1][3] > 1048576
+) {
+    $Fail = '$BzBomb[0][3] > 1048576 || !$BzBomb[0][1] || !$BzBomb[1][1] || $BzBomb[1][3] > 1048576';
+} elseif (
     \phpMussel\Core\Bzip2Decoder::looksLikeBzip2('Not bzip2 data') || !\phpMussel\Core\Bzip2Decoder::looksLikeBzip2(file_get_contents($TestsPath . 'bz_text.bz2'))
 ) {
-    echo 'The bzip2 decompression didn\'t produce the expected results.' . PHP_EOL;
+    $Fail = '\\phpMussel\\Core\\Bzip2Decoder::looksLikeBzip2(\'Not bzip2 data\') || !\\phpMussel\\Core\\Bzip2Decoder::looksLikeBzip2(file_get_contents($TestsPath . \'bz_...';
+}
+if (isset($Fail)) {
+    echo 'The bzip2 decompression didn\'t produce the expected results.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(48);
 }
 
@@ -896,10 +1289,16 @@ foreach (['bz_text.bz2' => 45, 'bz_multi.bz2' => 45, 'bz_virus.tar.bz2' => 300] 
 $PharBz = $Pharlike('PharHandler', 'phar_bz.phar');
 $SevenBz = $SevenZip('7z_bzip2.7z');
 if (
-    $SevenBz !== [0, false, $Expect] ||
+    $SevenBz !== [0, false, $Expect]
+) {
+    $Fail = '$SevenBz !== [0, false, $Expect]';
+} elseif (
     $PharBz !== [0, false, [['.phar/stub.php', 47, 'ok'], ['plain.txt', 14, 'ok'], ['virus.txt', 653, 'ok'], ['text.txt', 30000, 'ok']]]
 ) {
-    echo 'The bzip2 contents of a 7z archive or phar weren\'t read as expected.' . PHP_EOL;
+    $Fail = '$PharBz !== [0, false, [[\'.phar/stub.php\', 47, \'ok\'], [\'plain.txt\', 14, \'ok\'], [\'virus.txt\', 653, \'ok\'], [\'text.txt\', 30000, \'ok\']]]';
+}
+if (isset($Fail)) {
+    echo 'The bzip2 contents of a 7z archive or phar weren\'t read as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(51);
 }
 
@@ -912,6 +1311,111 @@ foreach (['bz_virus.bz2', 'bz_virus.tar.bz2', '7z_bzip2.7z', 'phar_bz.phar'] as 
 if (in_array(false, $Found, true)) {
     echo 'The scanner didn\'t scan inside bzip2 files as expected.' . PHP_EOL;
     exit(52);
+}
+
+// Test the cabinet handler (stored and MSZIP folders, with and without reserved areas; the same contents were checked against libarchive when the fixtures were made).
+$Cab = function (string $File, int $Entry = 0, int $Total = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\CabHandler(file_get_contents($TestsPath . $File), $Entry, $Total);
+    $Found = [];
+    while ($Handler->EntryNext()) {
+        $Content = $Handler->EntryRead();
+        $Found[] = [$Handler->EntryName(), $Handler->EntryActualSize(), substr(hash('sha256', $Content), 0, 12), $Handler->EntryCRC()];
+    }
+    return [$Handler->ErrorState, $Handler->Truncated, $Found];
+};
+$CabMszip = $Cab('cab_mszip.cab');
+$CabReserve = $Cab('cab_reserve.cab');
+$CabBomb = $Cab('cab_bomb.cab', 0, 1048576);
+$CabBombFull = $Cab('cab_bomb.cab');
+$CabCapped = $Cab('cab_mszip.cab', 1000);
+$CabContinued = $Cab('cab_continued.cab');
+$CabQuantum = $Cab('cab_quantum.cab');
+if (
+    $CabMszip !== [0, false, [
+        ['docs/readme.txt', 70000, '0fe7d9a2f566', ''],
+        ['docs/tiny.txt', 4, '8950abfda7b7', ''],
+        ['virus.txt', 653, '8e39388e6e60', ''],
+        ['data/random.bin', 1200, '7672a123b3cb', ''],
+        ['plain.txt', 2500, '60782e56a910', ''],
+        ['empty.txt', 0, 'e3b0c44298fc', '']
+    ]]
+) {
+    $Fail = 'cab_mszip.cab';
+} elseif (
+    $CabReserve !== [0, false, [['r.txt', 3000, 'e0700b6ce757', ''], ['virus.txt', 653, '8e39388e6e60', '']]]
+) {
+    $Fail = 'cab_reserve.cab';
+} elseif (
+    $CabBombFull !== [0, false, [['zeros.bin', 3145728, 'bbd05cf6097a', '']]]
+) {
+    $Fail = 'cab_bomb.cab (unlimited)';
+} elseif (
+    $CabBomb[0] !== 0 || !$CabBomb[1] || $CabBomb[2][0][1] > 1048576
+) {
+    $Fail = 'cab_bomb.cab (limited)';
+} elseif (
+    !$CabCapped[1] || max(array_column($CabCapped[2], 1)) !== 1000
+) {
+    $Fail = 'cab_mszip.cab (entry limit)';
+} elseif (
+    !$CabContinued[1] || array_column($CabContinued[2], 1) !== [0, 0, 14]
+) {
+    $Fail = 'cab_continued.cab';
+} elseif (
+    !$CabQuantum[1] || array_column($CabQuantum[2], 1) !== [0, 8]
+) {
+    $Fail = 'cab_quantum.cab';
+} elseif (
+    (new \phpMussel\Core\CabHandler('Not a cabinet.'))->ErrorState !== 2
+) {
+    $Fail = 'not a cabinet';
+}
+if (isset($Fail)) {
+    echo 'The cabinet handler didn\'t read the cabinets as expected. (failed check: ' . $Fail . ')' . PHP_EOL;
+    exit(53);
+}
+
+// Test that damaged cabinets never cause errors (every truncation and byte changes throughout, with limits applied).
+mt_srand(19);
+foreach (['cab_mszip.cab' => 700, 'cab_reserve.cab' => 758 + 300, 'cab_continued.cab' => 705 + 300] as $File => $Tries) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < $Tries; $Try++) {
+        $Copy = $Try < $Length ? substr($Original, 0, $Try) : $Original;
+        if ($Try >= $Length || $Try % 4 === 3) {
+            for ($Flips = 0; $Flips < 1 + $Try % 4; $Flips++) {
+                $Copy[mt_rand(0, strlen($Copy) - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Handler = new \phpMussel\Core\CabHandler($Copy, 100000, 1000000);
+            $Sum = 0;
+            while ($Handler->EntryNext()) {
+                $Handler->EntryName();
+                $Sum += strlen($Handler->EntryRead());
+            }
+        } catch (\Throwable $Error) {
+            echo 'The cabinet handler failed on damaged data: ' . $Error->getMessage() . ' (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(54);
+        }
+        if ($Sum > 1000000) {
+            echo 'The cabinet handler exceeded its limit. (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(55);
+        }
+    }
+}
+
+// Test scanning cabinets (what's inside is scanned).
+$Found = [];
+foreach (['cab_mszip.cab', 'cab_reserve.cab'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside cabinets as expected. (' . implode(', ', array_keys(array_filter($Found, function ($Value) {
+        return !$Value;
+    }))) . ')' . PHP_EOL;
+    exit(56);
 }
 
 restore_error_handler();

@@ -6,6 +6,7 @@
 *.7z binary
 *.a binary
 *.bz2 binary
+*.cab binary
 *.dat binary
 switch.dat eol=lf
 *.deb binary

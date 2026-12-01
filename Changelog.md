@@ -246,3 +246,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.11.30]: Added support for BZip2 compressed content in 7z archives, and a BZip2 decoder written in PHP, used when the bz2 extension isn't available (so that .bz2 files, and bzip2 compressed content in phars, are scanned regardless).
 - [2026.12.01]: Added support for scanning Microsoft Cabinet (CAB) files with no compression or MSZIP compression.
 - [2026.12.01]: Added support for LZX compression in Microsoft Cabinet (CAB) files, using a decoder written in PHP (so no extensions are needed), with the same size and time limits as the other decompressors.
+- [2026.12.01]: Added support for scanning ISO 9660 disc images (including Joliet and Rock Ridge, and raw-sector images), checking every directory tree an image carries, with the same size limits as the other archive handlers.

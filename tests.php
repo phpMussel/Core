@@ -1448,6 +1448,11 @@ if (
 ) {
     $Fail = 'cab_lzx.cab (entry limit)';
 }
+foreach (['m15', 'm21'] as $Window) {
+    if (!isset($Fail) && $Cab('cab_lzx_makecab_' . $Window . '.cab') !== [0, false, [['general_standard_testfile.txt', 653, '8e39388e6e60', '']]]) {
+        $Fail = 'cab_lzx_makecab_' . $Window . '.cab (made by makecab)';
+    }
+}
 if (isset($Fail)) {
     echo 'The cabinet handler didn\'t read the LZX cabinets as expected. (failed check: ' . $Fail . ')' . PHP_EOL;
     exit(57);
@@ -1487,6 +1492,114 @@ $Scanner->scan($TestsPath . 'cab_lzx.cab', 1);
 if (strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') === false) {
     echo 'The scanner didn\'t scan inside LZX cabinets as expected.' . PHP_EOL;
     exit(60);
+}
+
+// Test the ISO 9660 handler (fixtures: iso_rr.iso was made by libarchive's writer, with Joliet and Rock Ridge; the others were made by hand, so that things which mastering tools don't produce could be tested).
+$Iso = function (string $File, int $Entry = 0, int $Total = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\IsoHandler(file_get_contents($TestsPath . $File), $Entry, $Total);
+    $Found = [];
+    while ($Handler->EntryNext()) {
+        $Content = $Handler->EntryRead();
+        $Name = $Handler->EntryName();
+        $Found[isset($Found[$Name]) ? $Name . ' (listed twice)' : $Name] = [$Handler->EntryActualSize(), substr(hash('sha256', $Content), 0, 12), $Handler->EntryCRC()];
+    }
+    ksort($Found);
+    return [$Handler->ErrorState, $Handler->Truncated, $Found];
+};
+$IsoOverlap = $Iso('iso_overlap.iso');
+$IsoOverlapLimited = $Iso('iso_overlap.iso', 0, 1000000);
+$IsoLoop = $Iso('iso_loop.iso');
+$IsoExpect = [
+    'iso_rr.iso' => [
+        'docs/sub/deep/a_very_long_name_that_exceeds_the_iso_limits_for_sure.bin' => [3000, '7b64cba485d7', ''],
+        'docs/virus.txt' => [653, '8e39388e6e60', ''],
+        'empty.txt' => [0, 'e3b0c44298fc', ''],
+        'readme.txt' => [70000, '93e8eace804c', ''],
+        "u\u{00fc}n\u{00ef}code_\u{65e5}\u{672c}.txt" => [100, '49a467d22f4d', '']
+    ],
+    'iso_plain.iso' => ['DIR/VIRUS.TXT' => [653, '8e39388e6e60', ''], 'README.TXT' => [5000, '9475cf480680', '']],
+    'iso_hidden.iso' => [
+        'A.TXT' => [3000, '961cc30fc9ba', ''],
+        'ONLYPRI.TXT' => [653, '8e39388e6e60', ''],
+        'onlyjol.txt' => [1500, '25678f06b9af', '']
+    ],
+    'iso_multi.iso' => [
+        'BIG.BIN' => [6000, 'b1e81e69651c', ''],
+        'XA.TXT' => [900, 'fb360a6f9c21', ''],
+        'a_Long_Case_Sensitive_Name.TXT' => [10, '84d89877f0d4', '']
+    ],
+    'iso_raw.iso' => ['RAW.TXT' => [5000, '9612bb76667f', ''], 'VIRUS.TXT' => [653, '8e39388e6e60', '']]
+];
+foreach ($IsoExpect as $File => $Expected) {
+    ksort($Expected);
+    if ($Iso($File) !== [0, false, $Expected]) {
+        $Fail = $File;
+        break;
+    }
+}
+if (isset($Fail)) {
+    // Do nothing.
+} elseif (count($IsoOverlap[2]) !== 201 || $IsoOverlap[1]) {
+    $Fail = 'iso_overlap.iso (unlimited)';
+} elseif (
+    $IsoOverlapLimited[0] !== 0 || !$IsoOverlapLimited[1] || array_sum(array_column($IsoOverlapLimited[2], 0)) > 1000000
+) {
+    $Fail = 'iso_overlap.iso (limited)';
+} elseif (array_keys($IsoLoop[2]) !== ['F.TXT']) {
+    $Fail = 'iso_loop.iso';
+} elseif (
+    (new \phpMussel\Core\IsoHandler('Not an image.'))->ErrorState !== 2 ||
+    \phpMussel\Core\IsoHandler::mightBe(str_repeat("\0", 40000))
+) {
+    $Fail = 'not an image';
+}
+if (isset($Fail)) {
+    echo 'The ISO handler didn\'t read the images as expected. (failed check: ' . $Fail . ')' . PHP_EOL;
+    exit(61);
+}
+unset($Fail);
+
+// Test that damaged images never cause errors (truncations and byte changes, concentrated where the headers are, with limits applied).
+mt_srand(29);
+foreach (['iso_hidden.iso', 'iso_multi.iso', 'iso_raw.iso', 'iso_loop.iso'] as $File) {
+    $Original = file_get_contents($TestsPath . $File);
+    $Length = strlen($Original);
+    for ($Try = 0; $Try < 250; $Try++) {
+        $Copy = $Try % 5 === 4 ? substr($Original, 0, mt_rand(0, $Length)) : $Original;
+        if ($Try % 5 !== 4) {
+            for ($Flips = 0; $Flips < 1 + $Try % 4; $Flips++) {
+                $Copy[mt_rand(0, $Try % 2 === 0 ? min($Length - 1, 24 * 2352) : $Length - 1)] = chr(mt_rand(0, 255));
+            }
+        }
+        try {
+            $Handler = new \phpMussel\Core\IsoHandler($Copy, 100000, 1000000);
+            $Sum = 0;
+            while ($Handler->EntryNext()) {
+                $Handler->EntryName();
+                $Sum += strlen($Handler->EntryRead());
+            }
+        } catch (\Throwable $Error) {
+            echo 'The ISO handler failed on damaged data: ' . $Error->getMessage() . ' (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(62);
+        }
+        if ($Sum > 1000000) {
+            echo 'The ISO handler exceeded its limit. (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(63);
+        }
+    }
+}
+
+// Test scanning inside ISO images (iso_hidden.iso has the test file in the primary tree only, where the Joliet tree doesn't list it).
+$Found = [];
+foreach (['iso_rr.iso' => true, 'iso_plain.iso' => true, 'iso_hidden.iso' => true, 'iso_raw.iso' => true] as $File => $Expected) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = (strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false) === $Expected;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside ISO images as expected. (' . implode(', ', array_keys(array_filter($Found, function ($Value) {
+        return !$Value;
+    }))) . ')' . PHP_EOL;
+    exit(64);
 }
 
 restore_error_handler();

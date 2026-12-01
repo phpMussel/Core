@@ -13,6 +13,7 @@ switch.dat eol=lf
 *.exe binary
 *.gif binary
 *.gz binary
+*.iso binary
 *.jpeg binary
 *.jpg binary
 *.lzma binary

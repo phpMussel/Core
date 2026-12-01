@@ -1930,6 +1930,16 @@ if (in_array(false, $Found, true)) {
 }
 $Scanner->scan($TestsPath . 'zip_bomb.zip', 1);
 
+// A V7 tar archive (which has no magic number) is recognised without help from its file name.
+$V7Copy = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_tar_v7_test.bin';
+copy($TestsPath . 'tar_v7_gz.tar', $V7Copy);
+$Scanner->scan($V7Copy, 1);
+unlink($V7Copy);
+if (strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') === false) {
+    echo 'The scanner didn\'t recognise a V7 tar archive without its file extension.' . PHP_EOL;
+    exit(81);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

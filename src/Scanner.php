@@ -3037,7 +3037,7 @@ class Scanner
                 $this->Loader->InstanceCache['container'] = 'pkfile';
             }
         } elseif (
-            (\substr($Data, 257, 6) === "ustar\0" || \substr($Data, 257, 6) === 'ustar ') ||
+            TarHandler::looksLikeTar($Data) ||
             \strpos(',tar,tgz,tbz,tlz,tz,', ',' . $xt . ',') !== false
         ) {
             $Handler = 'TarHandler';

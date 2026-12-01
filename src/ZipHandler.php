@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Zip handler (last modified: 2026.03.17).
+ * This file: Zip handler (last modified: 2026.12.01).
  */
 
 namespace phpMussel\Core;
@@ -36,13 +36,47 @@ class ZipHandler extends ArchiveHandler
     private $StatIndex = [];
 
     /**
+     * @var int The maximum size (in bytes) of any one exposed entry.
+     */
+    private $MaxEntrySize = 33554432;
+
+    /**
+     * @var int The maximum combined size (in bytes) of all exposed entries.
+     */
+    private $MaxTotalSize = 134217728;
+
+    /**
+     * @var int The combined size of the entries exposed so far.
+     */
+    private $Exposed = 0;
+
+    /**
+     * @var int How many bytes of the current entry are exposed.
+     */
+    private $Allowed = 0;
+
+    /**
      * Construct the zip archive object.
      *
-     * @param string $Pointer
+     * @param string $Pointer Path to the zip file.
+     * @param int $MaxEntrySize Maximum size (in bytes) of any one exposed entry (zero or less for the default).
+     * @param int $MaxTotalSize Maximum combined size (in bytes) of all exposed entries (zero or less for the default).
      * @return void
      */
-    public function __construct($Pointer)
+    public function __construct($Pointer, int $MaxEntrySize = 0, int $MaxTotalSize = 0)
     {
+        if ($MaxEntrySize > 0) {
+            $this->MaxEntrySize = $MaxEntrySize;
+        }
+        if ($MaxTotalSize > 0) {
+            $this->MaxTotalSize = $MaxTotalSize;
+        }
+
+        /** Don't let exposing content exhaust PHP's memory (scanning an entry needs several times as much as the entry itself). */
+        $Headroom = self::memoryHeadroom($this->MaxTotalSize * 4);
+        $this->MaxTotalSize = (int)\min($this->MaxTotalSize, \max(1048576, \intdiv($Headroom, 4)));
+        $this->MaxEntrySize = (int)\min($this->MaxEntrySize, \max(1048576, \intdiv($Headroom, 8)), $this->MaxTotalSize);
+
         /** Zip class requirements guard. */
         if (!\class_exists('\ZipArchive')) {
             $this->ErrorState = 1;
@@ -88,7 +122,11 @@ class ZipHandler extends ArchiveHandler
         if ($Bytes < 0 || $Bytes > $Actual) {
             $Bytes = $Actual;
         }
-        return $Bytes > 0 ? $this->ZipObject->getFromIndex($this->Index, $Bytes) : '';
+        if ($Bytes < 1) {
+            return '';
+        }
+        $Out = $this->ZipObject->getFromIndex($this->Index, $Bytes);
+        return \is_string($Out) ? $Out : '';
     }
 
     /**
@@ -108,7 +146,7 @@ class ZipHandler extends ArchiveHandler
      */
     public function EntryActualSize(): int
     {
-        return (int)($this->StatIndex['size'] ?? 0);
+        return $this->Allowed;
     }
 
     /**
@@ -118,7 +156,7 @@ class ZipHandler extends ArchiveHandler
      */
     public function EntryIsDirectory(): bool
     {
-        return (!$this->EntryActualSize() && !$this->EntryCompressedSize() && \substr($this->EntryName(), -1) === '/');
+        return (!(int)($this->StatIndex['size'] ?? 0) && \substr($this->EntryName(), -1) === '/');
     }
 
     /**
@@ -138,6 +176,9 @@ class ZipHandler extends ArchiveHandler
      */
     public function EntryCRC(): string
     {
+        if ($this->Allowed < (int)($this->StatIndex['size'] ?? 0)) {
+            return '';
+        }
         return (isset($this->StatIndex['crc']) && \is_int($this->StatIndex['crc'])) ? \dechex($this->StatIndex['crc']) : '';
     }
 
@@ -162,6 +203,21 @@ class ZipHandler extends ArchiveHandler
         $this->Index++;
         if ($this->Index < $this->NumFiles) {
             $this->StatIndex = $this->ZipObject->statIndex($this->Index);
+            if (!\is_array($this->StatIndex)) {
+                $this->StatIndex = [];
+            }
+            $Size = (int)($this->StatIndex['size'] ?? 0);
+            $Remaining = $this->MaxTotalSize - $this->Exposed;
+            if ($Remaining < 1 && $Size > 0) {
+                $this->Truncated = true;
+                $this->Index = $this->NumFiles;
+                return false;
+            }
+            $this->Allowed = \max(0, \min($Size, $this->MaxEntrySize, $Remaining));
+            if ($this->Allowed < $Size) {
+                $this->Truncated = true;
+            }
+            $this->Exposed += $this->Allowed;
             return true;
         }
         return false;

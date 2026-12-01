@@ -1813,6 +1813,123 @@ if (in_array(false, $Found, true)) {
     exit(72);
 }
 
+// Test the tar handler against the formats that tar implementations write.
+$TarList = function (string $File, int $Cap = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\TarHandler(file_get_contents($TestsPath . $File));
+    $Out = [$Handler->ErrorState];
+    while ($Handler->EntryNext()) {
+        $Out[] = [$Handler->EntryName(), $Handler->EntryActualSize(), $Handler->EntryIsDirectory(), strlen($Handler->EntryRead())];
+    }
+    $Out[] = $Handler->Truncated;
+    return $Out;
+};
+$Long = str_repeat('n', 130) . '.txt';
+$TarExpect = [
+    'tar_gnu.tar' => [0, ['link', 0, false, 0], ['dir/', 0, true, 0], ['dir/inner.txt', 653, false, 653], [$Long, 653, false, 653], false],
+    'tar_pax.tar' => [0, ['dir/', 0, true, 0], ['dir/inner.txt', 653, false, 653], [$Long, 653, false, 653], false],
+    'tar_v7.tar' => [0, ['dir/', 0, true, 0], ['dir/inner.txt', 653, false, 653], false],
+    'tar_prefix.tar' => [0, ['some/long/dir/payload.txt', 653, false, 653], false],
+    'tar_base256.tar' => [0, ['payload.txt', 653, false, 653], false],
+    'tar_truncated.tar' => [0, ['payload.txt', 653, false, 653], true],
+    'tar_after_eof.tar' => [0, ['a.txt', 5, false, 5], ['hidden.txt', 653, false, 653], false],
+];
+foreach ($TarExpect as $File => $Expect) {
+    if ($TarList($File) !== $Expect) {
+        echo 'The tar handler didn\'t list ' . $File . ' as expected.' . PHP_EOL;
+        exit(73);
+    }
+}
+if (
+    (new \phpMussel\Core\TarHandler('Not a tar file.'))->ErrorState !== 2 ||
+    (new \phpMussel\Core\TarHandler(str_repeat("\0", 2048)))->ErrorState !== 2 ||
+    (new \phpMussel\Core\TarHandler(str_repeat('A', 2048)))->ErrorState !== 2
+) {
+    echo 'The tar handler accepted data which isn\'t a tar archive.' . PHP_EOL;
+    exit(74);
+}
+
+// Damaged tar archives mustn't break the handler or make it expose more than there is.
+mt_srand(1234);
+foreach (array_keys($TarExpect) as $File) {
+    $Data = file_get_contents($TestsPath . $File);
+    $Length = strlen($Data);
+    for ($Try = 0; $Try < 150; $Try++) {
+        $Copy = $Data;
+        for ($Flips = 0; $Flips < 1 + $Try % 4; $Flips++) {
+            $Copy[mt_rand(0, $Try % 2 === 0 ? 600 : $Length - 1)] = chr(mt_rand(0, 255));
+        }
+        if ($Try % 3 === 0) {
+            $Copy = substr($Copy, 0, mt_rand(0, $Length));
+        }
+        try {
+            $Handler = new \phpMussel\Core\TarHandler($Copy);
+            $Sum = 0;
+            $Count = 0;
+            while ($Handler->ErrorState === 0 && $Handler->EntryNext()) {
+                $Handler->EntryName();
+                $Handler->EntryIsDirectory();
+                $Sum += strlen($Handler->EntryRead());
+                if (strlen($Handler->EntryRead()) !== $Handler->EntryActualSize() || ++$Count > 100) {
+                    throw new \Exception('size or count mismatch');
+                }
+            }
+        } catch (\Throwable $Error) {
+            echo 'The tar handler failed on damaged data: ' . $Error->getMessage() . ' (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(75);
+        }
+        if ($Sum > strlen($Copy)) {
+            echo 'The tar handler exposed more than the archive holds. (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(76);
+        }
+    }
+}
+
+// Test the zip handler (including its limits).
+$ZipList = function (string $File, int $Entry = 0, int $Total = 0) use ($TestsPath): array {
+    $Handler = new \phpMussel\Core\ZipHandler($TestsPath . $File, $Entry, $Total);
+    $Out = [$Handler->ErrorState];
+    while ($Handler->ErrorState === 0 && $Handler->EntryNext()) {
+        $Content = $Handler->EntryRead($Handler->EntryActualSize());
+        $Out[] = [$Handler->EntryName(), $Handler->EntryActualSize(), $Handler->EntryIsDirectory(), strlen($Content), $Handler->EntryCRC() === '' || $Handler->EntryCRC() === ltrim(hash('crc32b', $Content), '0') || hash('crc32b', $Content) === str_pad($Handler->EntryCRC(), 8, '0', STR_PAD_LEFT)];
+    }
+    $Out[] = $Handler->Truncated;
+    return $Out;
+};
+if ($ZipList('zip_basic.zip') !== [0, ['payload.txt', 653, false, 653, true], ['dir/', 0, true, 0, true], ['empty.txt', 0, false, 0, true], ['dir/two.txt', 5, false, 5, true], false]) {
+    echo 'The zip handler didn\'t list zip_basic.zip as expected.' . PHP_EOL;
+    exit(77);
+}
+$Bomb = $ZipList('zip_bomb.zip', 1048576, 4194304);
+if (
+    $Bomb[0] !== 0 || count($Bomb) !== 3 || $Bomb[1][1] > 1048576 || $Bomb[1][1] !== $Bomb[1][3] ||
+    $Bomb[1][4] !== true || $Bomb[2] !== true
+) {
+    echo 'The zip handler didn\'t limit the zip bomb as expected.' . PHP_EOL;
+    exit(78);
+}
+if ((new \phpMussel\Core\ZipHandler($TestsPath . 'hello_missing.zip'))->ErrorState !== 2) {
+    echo 'The zip handler accepted a file that doesn\'t exist.' . PHP_EOL;
+    exit(79);
+}
+
+// Test scanning inside tar and zip archives.
+$Found = [];
+foreach (array_keys($TarExpect) as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+foreach (['zip_basic.zip'] as $File) {
+    $Scanner->scan($TestsPath . $File, 1);
+    $Found[$File] = strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.Standard') !== false;
+}
+if (in_array(false, $Found, true)) {
+    echo 'The scanner didn\'t scan inside tar or zip archives as expected. (' . implode(', ', array_keys(array_filter($Found, function ($Value) {
+        return !$Value;
+    }))) . ')' . PHP_EOL;
+    exit(80);
+}
+$Scanner->scan($TestsPath . 'zip_bomb.zip', 1);
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

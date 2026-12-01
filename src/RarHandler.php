@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Rar handler (last modified: 2026.03.17).
+ * This file: Rar handler (last modified: 2026.12.01).
  */
 
 namespace phpMussel\Core;
@@ -36,13 +36,47 @@ class RarHandler extends ArchiveHandler
     private $RarEntries;
 
     /**
+     * @var int The maximum size (in bytes) of any one exposed entry.
+     */
+    private $MaxEntrySize = 33554432;
+
+    /**
+     * @var int The maximum combined size (in bytes) of all exposed entries.
+     */
+    private $MaxTotalSize = 134217728;
+
+    /**
+     * @var int The combined size of the entries exposed so far.
+     */
+    private $Exposed = 0;
+
+    /**
+     * @var int How many bytes of the current entry are exposed.
+     */
+    private $Allowed = 0;
+
+    /**
      * Construct the rar archive object.
      *
-     * @param string $Pointer
+     * @param string $Pointer Path to the rar file.
+     * @param int $MaxEntrySize Maximum size (in bytes) of any one exposed entry (zero or less for the default).
+     * @param int $MaxTotalSize Maximum combined size (in bytes) of all exposed entries (zero or less for the default).
      * @return void
      */
-    public function __construct($Pointer)
+    public function __construct($Pointer, int $MaxEntrySize = 0, int $MaxTotalSize = 0)
     {
+        if ($MaxEntrySize > 0) {
+            $this->MaxEntrySize = $MaxEntrySize;
+        }
+        if ($MaxTotalSize > 0) {
+            $this->MaxTotalSize = $MaxTotalSize;
+        }
+
+        /** Don't let exposing content exhaust PHP's memory (scanning an entry needs several times as much as the entry itself). */
+        $Headroom = self::memoryHeadroom($this->MaxTotalSize * 4);
+        $this->MaxTotalSize = (int)\min($this->MaxTotalSize, \max(1048576, \intdiv($Headroom, 4)));
+        $this->MaxEntrySize = (int)\min($this->MaxEntrySize, \max(1048576, \intdiv($Headroom, 8)), $this->MaxTotalSize);
+
         /** Rar class requirements guard. */
         if (!\class_exists('\RarArchive') || !\class_exists('\RarEntry')) {
             $this->ErrorState = 1;
@@ -85,8 +119,14 @@ class RarHandler extends ArchiveHandler
             $Bytes = $Actual;
         }
         $Output = '';
-        if ($Bytes > 0 && ($Stream = $this->RarEntry->getStream())) {
-            $Output .= \fread($Stream, $this->RarEntry->getUnpackedSize());
+        if ($Bytes > 0 && \is_object($this->RarEntry) && ($Stream = $this->RarEntry->getStream())) {
+            while (\strlen($Output) < $Bytes && !\feof($Stream)) {
+                $Piece = \fread($Stream, \min(65536, $Bytes - \strlen($Output)));
+                if (!\is_string($Piece) || $Piece === '') {
+                    break;
+                }
+                $Output .= $Piece;
+            }
             \fclose($Stream);
         }
         return $Output;
@@ -109,7 +149,7 @@ class RarHandler extends ArchiveHandler
      */
     public function EntryActualSize(): int
     {
-        return \is_object($this->RarEntry) ? (int)$this->RarEntry->getUnpackedSize() : 0;
+        return $this->Allowed;
     }
 
     /**
@@ -139,7 +179,10 @@ class RarHandler extends ArchiveHandler
      */
     public function EntryCRC(): string
     {
-        return \is_object($this->RarEntry) ? (string)$this->RarEntry->getCrc() : '';
+        if (!\is_object($this->RarEntry) || $this->Allowed < (int)$this->RarEntry->getUnpackedSize()) {
+            return '';
+        }
+        return (string)$this->RarEntry->getCrc();
     }
 
     /**
@@ -167,10 +210,27 @@ class RarHandler extends ArchiveHandler
     public function EntryNext(): bool
     {
         if (!\is_array($this->RarEntries)) {
-            $this->RarEntries = scandir('rar://' . $this->PointerSelf);
+            /** Entries are fetched as a list (looking them up by name would expose only the first of any entries sharing a name). */
+            $this->RarEntries = $this->RarObject->getEntries();
+            if (!\is_array($this->RarEntries)) {
+                $this->RarEntries = [];
+            }
+            $this->RarEntries = \array_values($this->RarEntries);
         }
-        if (\is_array($this->RarEntries) && !empty($this->RarEntries)) {
-            $this->RarEntry = $this->RarObject->getEntry(\array_shift($this->RarEntries));
+        if (!empty($this->RarEntries)) {
+            $this->RarEntry = \array_shift($this->RarEntries);
+            $Size = \is_object($this->RarEntry) ? (int)$this->RarEntry->getUnpackedSize() : 0;
+            $Remaining = $this->MaxTotalSize - $this->Exposed;
+            if ($Remaining < 1 && $Size > 0) {
+                $this->Truncated = true;
+                $this->RarEntries = [];
+                return false;
+            }
+            $this->Allowed = \max(0, \min($Size, $this->MaxEntrySize, $Remaining));
+            if ($this->Allowed < $Size) {
+                $this->Truncated = true;
+            }
+            $this->Exposed += $this->Allowed;
             return true;
         }
         return false;

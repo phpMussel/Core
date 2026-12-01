@@ -3037,7 +3037,7 @@ class Scanner
                 $this->Loader->InstanceCache['container'] = 'pkfile';
             }
         } elseif (
-            \substr($Data, 257, 6) === "ustar\0" ||
+            (\substr($Data, 257, 6) === "ustar\0" || \substr($Data, 257, 6) === 'ustar ') ||
             \strpos(',tar,tgz,tbz,tlz,tz,', ',' . $xt . ',') !== false
         ) {
             $Handler = 'TarHandler';
@@ -3139,7 +3139,11 @@ class Scanner
 
                 /** We have a valid a pointer. Let's instantiate the object. */
                 if ($Pointer) {
-                    $ArchiveObject = new ZipHandler($Pointer);
+                    $ArchiveObject = new ZipHandler(
+                        $Pointer,
+                        $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                        $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
+                    );
                 }
             }
         }
@@ -3175,7 +3179,11 @@ class Scanner
 
                 /** We have a valid a pointer. Let's instantiate the object. */
                 if ($Pointer) {
-                    $ArchiveObject = new RarHandler($Pointer);
+                    $ArchiveObject = new RarHandler(
+                        $Pointer,
+                        $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_entry_size']),
+                        $this->Loader->readBytes($this->Loader->Configuration['files']['max_decompressed_total_size'])
+                    );
                 }
             }
         }

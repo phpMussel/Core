@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Spanish language data (last modified: 2026.11.28).
+# This file: Spanish language data (last modified: 2026.12.01).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -70,7 +70,7 @@ response:
  Macros aren_t permitted: "Macros no están permitidas"
  Missing filename: "Nombre del archivo está ausente"
  No problems found: "No problemas encontrado."
- No problems found, but the scan was only partial: "No problemas encontrado, pero el análisis fue solo parcial."
+ No problems found, but the scan was only partial: "No problemas encontrado, pero el escaneo fue solo parcial."
  Only image files are permitted: "Solo se permiten archivos de imagen"
  Quarantined as: "En cuarentena como \"%s.qfu\"."
  Recursion depth limit exceeded: "Recursión profundidad límite excedido"

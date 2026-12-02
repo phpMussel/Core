@@ -22,6 +22,9 @@ switch.dat eol=lf
 *.lzma binary
 *.lzma2 binary
 *.ole binary
+*.doc binary
+*.xls binary
+*.ppt binary
 *.pdf binary
 *.phar binary
 *.png binary

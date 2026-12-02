@@ -527,6 +527,64 @@ if (isset($Fail)) {
     exit(22);
 }
 
+// Test that legacy Word, Excel and PowerPoint files which declare encryption are recognised as encrypted (and ones which don't aren't).
+$LegacyOffice = [
+    'ole_doc_plain.doc' => false,
+    'ole_doc_encrypted.doc' => true,
+    'ole_xls_plain.xls' => false,
+    'ole_xls_encrypted.xls' => true,
+    'ole_ppt_plain.ppt' => false,
+    'ole_ppt_encrypted.ppt' => true,
+    'ole_ppt_encsummary.ppt' => true,
+    'ole_lo_plain.doc' => false,
+    'ole_lo_encrypted.doc' => true,
+    'ole_lo_plain.xls' => false,
+    'ole_lo_encrypted.xls' => true,
+];
+foreach ($LegacyOffice as $File => $Expect) {
+    $Handler = new \phpMussel\Core\OleHandler(file_get_contents($TestsPath . $File));
+    if ($Handler->ErrorState !== 0 || $Handler->EntryIsEncrypted() !== $Expect) {
+        echo 'The OLE handler didn\'t report the encryption of legacy Office files as expected. (failed check: ' . $File . ')' . PHP_EOL;
+        exit(82);
+    }
+}
+$Original = $Loader->Configuration['files']['block_encrypted_archives'];
+$Loader->Configuration['files']['block_encrypted_archives'] = false;
+foreach ($LegacyOffice as $File => $Expect) {
+    $Scanner->scan($TestsPath . $File, 1);
+    if (array_values($Loader->ScanResultsPartial) !== ($Expect ? [['encrypted']] : [])) {
+        $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+        echo 'The scanner didn\'t record encrypted legacy Office files as partial as expected. (failed check: ' . $File . ')' . PHP_EOL;
+        exit(83);
+    }
+}
+$Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+
+// Damaged legacy Office files mustn't break the OLE handler.
+mt_srand(4321);
+foreach (array_keys($LegacyOffice) as $File) {
+    $Data = file_get_contents($TestsPath . $File);
+    for ($Try = 0; $Try < 60; $Try++) {
+        $Copy = $Data;
+        for ($Flips = 0; $Flips < 1 + $Try % 5; $Flips++) {
+            $Copy[mt_rand(0, strlen($Copy) - 1)] = chr(mt_rand(0, 255));
+        }
+        if ($Try % 4 === 0) {
+            $Copy = substr($Copy, 0, mt_rand(0, strlen($Copy)));
+        }
+        try {
+            $Handler = new \phpMussel\Core\OleHandler($Copy);
+            $Handler->EntryIsEncrypted();
+            while ($Handler->ErrorState === 0 && $Handler->EntryNext()) {
+                $Handler->EntryRead();
+            }
+        } catch (\Throwable $Error) {
+            echo 'The OLE handler failed on damaged data: ' . $Error->getMessage() . ' (' . $File . ', ' . $Try . ')' . PHP_EOL;
+            exit(84);
+        }
+    }
+}
+
 // Test that the content of object streams is exposed (compression hides it from signatures otherwise).
 $Objects = "<</S/Launch/F(cmd.exe)>> <</Type/Catalog/OpenAction 5 0 R>>";
 $Header = "5 0 6 " . strlen("<</S/Launch/F(cmd.exe)>> ");

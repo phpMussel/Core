@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: OLE handler (last modified: 2026.11.29).
+ * This file: OLE handler (last modified: 2026.12.02).
  */
 
 namespace phpMussel\Core;
@@ -403,6 +403,11 @@ class OleHandler extends ArchiveHandler
             }
         }
 
+        /** Legacy (binary format) Word, Excel and PowerPoint files declare their encryption in their own structures. */
+        if (!$this->Encrypted) {
+            $this->Encrypted = $this->declaresEncryption($Streams[0] ?? []);
+        }
+
         /** VBA projects: any storage with a stream named "dir" and a storage named "VBA". */
         foreach ($Streams as $Storage => $Members) {
             if (!isset($Members['dir']) || \strtolower($this->Directory[$Storage]['Name'] ?? '') !== 'vba') {
@@ -530,6 +535,74 @@ class OleHandler extends ArchiveHandler
             $Sector = $Table[$Sector] ?? self::END_OF_CHAIN;
         }
         return \substr($Out, 0, $Max);
+    }
+
+    /**
+     * Whether a legacy Office binary file (.doc, .xls, .ppt) declares that it is encrypted
+     * (password to open). Only what the file's own header structures say is considered:
+     * - Word: FibBase.fEncrypted ([MS-DOC] 2.5.2) in the WordDocument stream.
+     * - Excel: a FilePass record ([MS-XLS] 2.4.117) in the workbook's globals substream.
+     * - PowerPoint: A CurrentUserAtom.headerToken ([MS-PPT] 2.3.2) of 0xF3D1C4DF in the
+     *   "Current User" stream, or an "EncryptedSummary" stream ([MS-PPT] 2.1.6).
+     *
+     * @param array $Root The root storage's streams (lowercase name => directory entry).
+     * @return bool True when the file says it's encrypted.
+     */
+    private function declaresEncryption(array $Root): bool
+    {
+        if (isset($Root['worddocument'])) {
+            $Fib = $this->peekStream($Root['worddocument'], 12);
+            if (\strlen($Fib) === 12 && self::u16($Fib, 0) === 0xA5EC && (self::u16($Fib, 10) & 0x0100)) {
+                return true;
+            }
+        }
+        foreach (['workbook', 'book'] as $Name) {
+            if (!isset($Root[$Name])) {
+                continue;
+            }
+            $Records = $this->peekStream($Root[$Name], 65536);
+            $Length = \strlen($Records);
+            if ($Length < 4 || self::u16($Records, 0) !== 0x0809) {
+                continue;
+            }
+            for ($Position = 0, $Count = 0; $Position + 4 <= $Length && $Count < 4096; $Count++) {
+                $Type = self::u16($Records, $Position);
+                if ($Type === 0x002F) {
+                    return true;
+                }
+                if ($Type === 0x000A) {
+                    break;
+                }
+                $Position += 4 + self::u16($Records, $Position + 2);
+            }
+        }
+        if (isset($Root['encryptedsummary'])) {
+            return true;
+        }
+        if (isset($Root['current user'])) {
+            $User = $this->peekStream($Root['current user'], 16);
+            if (\strlen($User) === 16 && self::u32($User, 12) === 0xF3D1C4DF) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Reads the start of a stream (without it counting towards any limit).
+     *
+     * @param int $Index The directory entry.
+     * @param int $Bytes How many bytes to read at most.
+     * @return string
+     */
+    private function peekStream(int $Index, int $Bytes): string
+    {
+        $E = $this->Directory[$Index];
+        $Size = \min($E['Size'], $Bytes);
+        if ($E['Size'] < $this->MiniCutoff) {
+            return $this->readChain($E['Start'], $this->MiniFat, $this->MiniSectorSize, $this->MiniStream, 0, $Size);
+        }
+        return $this->readChain($E['Start'], $this->Fat, $this->SectorSize, $this->D, 1, $Size);
     }
 
     /**

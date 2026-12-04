@@ -16,6 +16,53 @@ namespace phpMussel\Core;
 class Scanner
 {
     /**
+     * @var string If called from another class, useful as an internal
+     *      indicator in some specific situations.
+     */
+    public $CalledFrom = '';
+
+    /**
+     * @var \phpMussel\Core\Loader The instantiated loader object.
+     */
+    private $Loader;
+
+    /**
+     * @var string The path to the core asset files.
+     */
+    private $AssetsPath = __DIR__ . \DIRECTORY_SEPARATOR . '..' . \DIRECTORY_SEPARATOR . 'assets' . \DIRECTORY_SEPARATOR;
+
+    /**
+     * @var string Crx public key (only populated if the scanned file is Crx).
+     */
+    private $CrxPubKey = '';
+
+    /**
+     * @var string Crx signature (only populated if the scanned file is Crx).
+     */
+    private $CrxSignature = '';
+
+    /**
+     * @var array Text for heuristic detections pending activation.
+     */
+    private $HeuristicText = [];
+
+    /**
+     * @var int The number of heuristic detections pending activation.
+     */
+    private $HeuristicCount = 0;
+
+    /**
+     * @var bool Whether the most recently processed signature is weighted.
+     */
+    private $HeuristicMode = false;
+
+    /**
+     * @var bool Whether to use colours for CLI output.
+     * @link https://no-color.org/
+     */
+    private $NoColor = false;
+
+    /**
      * @var array Archive and compression formats for archive chameleon attack
      *      detection (file extension => [label, checks]). A file with one of
      *      these extensions must start like the format it claims to be in at
@@ -72,53 +119,6 @@ class Scanner
      *      packages (starting with the zip signature).
      */
     private const CHAMELEON_OFFICE_ODF = ',odt,ods,odp,odg,odf,ott,ots,otp,otg,';
-
-    /**
-     * @var string If called from another class, useful as an internal
-     *      indicator in some specific situations.
-     */
-    public $CalledFrom = '';
-
-    /**
-     * @var \phpMussel\Core\Loader The instantiated loader object.
-     */
-    private $Loader;
-
-    /**
-     * @var string The path to the core asset files.
-     */
-    private $AssetsPath = __DIR__ . \DIRECTORY_SEPARATOR . '..' . \DIRECTORY_SEPARATOR . 'assets' . \DIRECTORY_SEPARATOR;
-
-    /**
-     * @var string Crx public key (only populated if the scanned file is Crx).
-     */
-    private $CrxPubKey = '';
-
-    /**
-     * @var string Crx signature (only populated if the scanned file is Crx).
-     */
-    private $CrxSignature = '';
-
-    /**
-     * @var array Text for heuristic detections pending activation.
-     */
-    private $HeuristicText = [];
-
-    /**
-     * @var int The number of heuristic detections pending activation.
-     */
-    private $HeuristicCount = 0;
-
-    /**
-     * @var bool Whether the most recently processed signature is weighted.
-     */
-    private $HeuristicMode = false;
-
-    /**
-     * @var bool Whether to use colours for CLI output.
-     * @link https://no-color.org/
-     */
-    private $NoColor = false;
 
     /**
      * Construct the scanner.

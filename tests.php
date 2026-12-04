@@ -1998,6 +1998,84 @@ if (strpos(implode(' ', $Loader->ScanResultsText), 'phpMussel-Testfile.General.S
     exit(81);
 }
 
+// Test archive and Office document chameleon attack detection (the content of each file must start like the format its extension claims).
+$ChameleonScan = function (string $Name, string $Content) use ($Scanner, $Loader): string {
+    $Path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_chameleon_' . getmypid();
+    if (!is_dir($Path)) {
+        mkdir($Path);
+    }
+    file_put_contents($Path . DIRECTORY_SEPARATOR . $Name, $Content);
+    $Scanner->scan($Path . DIRECTORY_SEPARATOR . $Name, 1);
+    unlink($Path . DIRECTORY_SEPARATOR . $Name);
+    return implode(' ', $Loader->ScanResultsText);
+};
+$NotAnything = 'This is only some text, which is not any kind of archive, compressed file or document at all.';
+$ChameleonArchives = [
+    'zip' => ['Zip', "PK\x03\x04"], 'zipx' => ['Zip', "PK\x03\x04"], 'jar' => ['Zip', "PK\x03\x04"], 'war' => ['Zip', "PK\x03\x04"],
+    'ear' => ['Zip', "PK\x03\x04"], 'apk' => ['Zip', "PK\x03\x04"], 'aar' => ['Zip', "PK\x03\x04"],
+    'rar' => ['Rar', "Rar!\x1A\x07\x00"], 'gz' => ['Gzip', "\x1F\x8B\x08\x00"], 'tgz' => ['Gzip', "\x1F\x8B\x08\x00"],
+    'bz2' => ['Bzip2', "BZh9"], 'tbz' => ['Bzip2', "BZh9"], 'tbz2' => ['Bzip2', "BZh9"],
+    '7z' => ['7z', "7z\xBC\xAF\x27\x1C\x00\x04"], 'xz' => ['Xz', "\xFD7zXZ\x00\x00"], 'txz' => ['Xz', "\xFD7zXZ\x00\x00"],
+    'zst' => ['Zstandard', "\x28\xB5\x2F\xFD"], 'tzst' => ['Zstandard', "\x28\xB5\x2F\xFD"],
+    'lz4' => ['Lz4', "\x04\x22\x4D\x18"], 'lz' => ['Lzip', "LZIP\x01"], 'cab' => ['Cab', "MSCF\x00\x00\x00\x00"],
+    'ar' => ['Ar', "!<arch>\n"], 'deb' => ['Ar', "!<arch>\n"],
+    'lzh' => ['Lha', "\x00\x00-lh5-"], 'lha' => ['Lha', "\x00\x00-lz4-"],
+];
+foreach ($ChameleonArchives as $Extension => [$Label, $Magic]) {
+    $Name = 'chameleon.' . $Extension;
+    if (
+        strpos($ChameleonScan($Name, $NotAnything), $Label . ' chameleon attack detected') === false ||
+        strpos($ChameleonScan($Name, $Magic . str_repeat("\x00", 64)), 'chameleon attack detected') !== false
+    ) {
+        echo 'Archive chameleon attack detection didn\'t work as expected. (failed check: ' . $Extension . ')' . PHP_EOL;
+        exit(85);
+    }
+}
+$Fixtures = array_merge(
+    glob($TestsPath . '*.{7z,xz,zst,cab,lzh,deb,bz2,gz,zip}', GLOB_BRACE) ?: [],
+    glob($TestsPath . 'samples' . DIRECTORY_SEPARATOR . '*.{gz,zip}', GLOB_BRACE) ?: []
+);
+if (count($Fixtures) < 40) {
+    echo 'Fewer archive fixtures than expected were found for the archive chameleon attack detection tests.' . PHP_EOL;
+    exit(86);
+}
+foreach ($Fixtures as $Fixture) {
+    if (strpos($Fixture, 'bomb') !== false || strpos($Fixture, 'signatures.zip') !== false) {
+        continue;
+    }
+    $Content = file_get_contents($Fixture);
+    if (strpos($ChameleonScan(basename($Fixture), $Content), 'chameleon attack detected') !== false) {
+        echo 'Archive chameleon attack detection flagged a real archive. (failed check: ' . basename($Fixture) . ')' . PHP_EOL;
+        exit(86);
+    }
+}
+$Ole = file_get_contents($TestsPath . 'ole_encrypted.ole');
+$Zip = "PK\x03\x04" . str_repeat("\x00", 64);
+$OfficeChecks = [
+    /** [Extension, content, whether it should be flagged] */
+    ['doc', $NotAnything, true], ['doc', $Ole, false], ['xls', $Zip, true], ['xlt', $NotAnything, true], ['pot', $Ole, false],
+    ['docx', $NotAnything, true], ['xlsx', $NotAnything, true], ['pptx', $NotAnything, true], ['docm', $NotAnything, true], ['xlsb', $NotAnything, true],
+    ['docx', $Zip, false], ['xlsx', $Zip, false], ['pptm', $Zip, false],
+    ['docx', $Ole, false], ['xlsx', $Ole, false],
+    ['odt', $NotAnything, true], ['ods', $NotAnything, true], ['odp', $NotAnything, true], ['odt', $Zip, false], ['odt', $Ole, true],
+];
+foreach ($OfficeChecks as [$Extension, $Content, $Flagged]) {
+    if ((strpos($ChameleonScan('office.' . $Extension, $Content), 'Office chameleon attack detected') !== false) !== $Flagged) {
+        echo 'Office document chameleon attack detection didn\'t work as expected. (failed check: ' . $Extension . ', ' . ($Flagged ? 'flagged' : 'not flagged') . ')' . PHP_EOL;
+        exit(87);
+    }
+}
+$Original = $Loader->Configuration['files']['chameleon_to_archive'];
+$Loader->Configuration['files']['chameleon_to_archive'] = false;
+/** (Using content which hasn't been scanned already, because results are cached.) */
+$Disabled = strpos($ChameleonScan('chameleon.7z', $NotAnything . ' (Not cached.)'), 'chameleon attack detected') !== false;
+$Loader->Configuration['files']['chameleon_to_archive'] = $Original;
+if ($Disabled) {
+    echo 'Archive chameleon attack detection ignored its configuration.' . PHP_EOL;
+    exit(88);
+}
+@rmdir(sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_chameleon_' . getmypid());
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

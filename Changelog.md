@@ -252,3 +252,7 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.12.01]: Added support for scanning LHA/LZH archives (header levels 0–3; methods -lh0-, -lh4- to -lh7- and -lz4-), using a decoder written in PHP, with the same size and time limits as the other archive handlers.
 - [2026.12.01]: Tar handling now supports GNU, PAX and V7 archives (long names, base-256 sizes), and tar, zip and rar content is limited in size by `max_decompressed_entry_size` and `max_decompressed_total_size`; rar entries sharing a name are all scanned.
 - [2026.12.02]: Password-protected legacy Word, Excel and PowerPoint files (.doc, .xls, .ppt) are now recognised as encrypted, and their scans are marked as partial.
+
+### In development (will likely be v3.9.1)
+
+- [2026.12.04]: Archive chameleon attack detection now also covers 7z, xz, zstd, lz4, lzip, cab, ar/deb, lha/lzh, tgz, tbz, txz, tzst, jar, war, ear, apk and aar, and office document chameleon attack detection now also covers OOXML (docx, xlsx, pptx and variants) and OpenDocument (odt, ods, odp and variants) files.

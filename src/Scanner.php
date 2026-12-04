@@ -8,13 +8,71 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.12.01).
+ * This file: The scanner (last modified: 2026.12.04).
  */
 
 namespace phpMussel\Core;
 
 class Scanner
 {
+    /**
+     * @var array Archive and compression formats for archive chameleon attack
+     *      detection (file extension => [label, checks]). A file with one of
+     *      these extensions must start like the format it claims to be in at
+     *      least one of the ways listed (each check is either [offset, bytes]
+     *      or [offset, regular expression] which is tried against the bytes
+     *      from that offset). An extension ending with an asterisk applies to
+     *      all extensions starting with the same three characters.
+     */
+    private const CHAMELEON_ARCHIVES = [
+        'zip*' => ['Zip', [[0, "PK"]]],
+        'jar' => ['Zip', [[0, "PK"]]],
+        'war' => ['Zip', [[0, "PK"]]],
+        'ear' => ['Zip', [[0, "PK"]]],
+        'apk' => ['Zip', [[0, "PK"]]],
+        'aar' => ['Zip', [[0, "PK"]]],
+        'rar' => ['Rar', [[0, "Rar!"], [0, "RE~^"]]],
+        'gz' => ['Gzip', [[0, "\x1F\x8B"]]],
+        'tgz' => ['Gzip', [[0, "\x1F\x8B"]]],
+        'bz2' => ['Bzip2', [[0, "BZh"]]],
+        'tbz' => ['Bzip2', [[0, "BZh"]]],
+        'tbz2' => ['Bzip2', [[0, "BZh"]]],
+        '7z' => ['7z', [[0, "7z\xBC\xAF\x27\x1C"]]],
+        'xz' => ['Xz', [[0, "\xFD7zXZ\x00"]]],
+        'txz' => ['Xz', [[0, "\xFD7zXZ\x00"]]],
+        'zst' => ['Zstandard', [[0, '~^(?:\x28\xB5\x2F\xFD|[\x50-\x5F]\x2A\x4D\x18)~']]],
+        'tzst' => ['Zstandard', [[0, '~^(?:\x28\xB5\x2F\xFD|[\x50-\x5F]\x2A\x4D\x18)~']]],
+        'lz4' => ['Lz4', [[0, '~^(?:\x04\x22\x4D\x18|\x02\x21\x4C\x18|[\x50-\x5F]\x2A\x4D\x18)~']]],
+        'lz' => ['Lzip', [[0, "LZIP"]]],
+        'cab' => ['Cab', [[0, "MSCF"]]],
+        'ar' => ['Ar', [[0, "!<arch>\n"]]],
+        'deb' => ['Ar', [[0, "!<arch>\n"]]],
+        'lzh' => ['Lha', [[2, '~^-l[hz][\dds]-~']]],
+        'lha' => ['Lha', [[2, '~^-l[hz][\dds]-~']]],
+    ];
+
+    /**
+     * @var string Office document formats for Office document chameleon
+     *      attack detection (file extensions, comma-separated) which are
+     *      compound files (starting with the OLE signature).
+     */
+    private const CHAMELEON_OFFICE_OLE = ',doc,dot,pps,ppt,xla,xlm,xls,xlt,xlw,pot,ppa,wiz,';
+
+    /**
+     * @var string Office document formats for Office document chameleon
+     *      attack detection (file extensions, comma-separated) which are zip
+     *      packages (starting with the zip signature), but could also be
+     *      compound files when password-protected.
+     */
+    private const CHAMELEON_OFFICE_OOXML = ',docx,docm,dotx,dotm,xlsx,xlsm,xlsb,xltx,xltm,xlam,pptx,pptm,potx,potm,ppsx,ppsm,ppam,sldx,sldm,';
+
+    /**
+     * @var string Office document formats for Office document chameleon
+     *      attack detection (file extensions, comma-separated) which are zip
+     *      packages (starting with the zip signature).
+     */
+    private const CHAMELEON_OFFICE_ODF = ',odt,ods,odp,odg,odf,ott,ots,otp,otg,';
+
     /**
      * @var string If called from another class, useful as an internal
      *      indicator in some specific situations.
@@ -2744,14 +2802,19 @@ class Scanner
         /** Archive chameleon attack detection. */
         if ($this->Loader->Configuration['files']['chameleon_to_archive']) {
             $Chameleon = '';
-            if ($xts === 'zip*' && $twocc !== '504b') {
-                $Chameleon = 'Zip';
-            } elseif ($xt === 'rar' && ($fourcc !== '52617221' && $fourcc !== '52457e5e')) {
-                $Chameleon = 'Rar';
-            } elseif ($xt === 'gz' && $twocc !== '1f8b') {
-                $Chameleon = 'Gzip';
-            } elseif ($xt === 'bz2' && \substr($str_hex, 0, 6) !== '425a68') {
-                $Chameleon = 'Bzip2';
+            $Format = self::CHAMELEON_ARCHIVES[$xt] ?? self::CHAMELEON_ARCHIVES[$xts] ?? false;
+            if ($Format !== false) {
+                $Matches = false;
+                foreach ($Format[1] as $Check) {
+                    $Head = \substr($str, $Check[0], 16);
+                    if ($Check[1][0] === '~' ? \preg_match($Check[1], $Head) === 1 : \strncmp($Head, $Check[1], \strlen($Check[1])) === 0) {
+                        $Matches = true;
+                        break;
+                    }
+                }
+                if (!$Matches) {
+                    $Chameleon = $Format[0];
+                }
             }
             if ($Chameleon) {
                 $this->atHit($sha256, $StringLength, $OriginalFilename, \sprintf(
@@ -2763,13 +2826,16 @@ class Scanner
 
         /** Office document chameleon attack detection. */
         if ($this->Loader->Configuration['files']['chameleon_to_doc']) {
-            if (\strpos(',doc,dot,pps,ppt,xla,xls,wiz,', ',' . $xt . ',') !== false) {
-                if ($fourcc !== 'd0cf11e0') {
-                    $this->atHit($sha256, $StringLength, $OriginalFilename, \sprintf(
-                        $this->Loader->L10N->getString('grammar_exclamation_mark'),
-                        \sprintf($this->Loader->L10N->getString('response.%s chameleon attack detected'), 'Office')
-                    ), 2, $Depth);
-                }
+            $Needle = ',' . $xt . ',';
+            if (
+                (\strpos(self::CHAMELEON_OFFICE_OLE, $Needle) !== false && $fourcc !== 'd0cf11e0') ||
+                (\strpos(self::CHAMELEON_OFFICE_OOXML, $Needle) !== false && $twocc !== '504b' && $fourcc !== 'd0cf11e0') ||
+                (\strpos(self::CHAMELEON_OFFICE_ODF, $Needle) !== false && $twocc !== '504b')
+            ) {
+                $this->atHit($sha256, $StringLength, $OriginalFilename, \sprintf(
+                    $this->Loader->L10N->getString('grammar_exclamation_mark'),
+                    \sprintf($this->Loader->L10N->getString('response.%s chameleon attack detected'), 'Office')
+                ), 2, $Depth);
             }
         }
 

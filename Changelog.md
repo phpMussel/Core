@@ -261,3 +261,4 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 
 #### Other changes.
 - [2026.12.04]: Archive chameleon attack detection now also covers 7z, xz, zstd, lz4, lzip, cab, ar/deb, lha/lzh, tgz, tbz, txz, tzst, jar, war, ear, apk and aar, and office document chameleon attack detection now also covers OOXML (docx, xlsx, pptx and variants) and OpenDocument (odt, ods, odp and variants) files.
+- [2026.12.07]: Made offset parsing in signatures robust against unexpected data (e.g., "SL+0,4000"), and added a safeguard for regular expression signatures containing very large repeat counts that PCRE can't compile (these would previously never match).

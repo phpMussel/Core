@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.12.06).
+ * This file: The scanner (last modified: 2026.12.07).
  */
 
 namespace phpMussel\Core;
@@ -2615,6 +2615,9 @@ class Scanner
                                 $ThisConf[3] === 0 ? '/[^\da-f>]+/i' : '/[\x00-\x1F]+/'
                             ), $VN[1], -1, \PREG_SPLIT_NO_EMPTY);
                             $ThisSig = ($ThisSig === false ? '' : \implode('', $ThisSig));
+                            if ($ThisConf[3] === 1) {
+                                $ThisSig = $this->compactRepeats($ThisSig);
+                            }
                             $ThisSigLen = \strlen($ThisSig);
                             if ($this->confineLength($ThisSigLen)) {
                                 continue;
@@ -4083,22 +4086,22 @@ class Scanner
                 $Data = \substr($Data, 0, $SectionOffsets[$SectionNum][1] * 2);
             }
         } elseif (\substr($Initial, 0, 2) === 'SL') {
-            $Remainder = \strlen($Initial) > 3 && \substr($Initial, 2, 1) === '+' ? (\substr($Initial, 3) ?: 0) : 0;
+            $Remainder = \strlen($Initial) > 3 && \substr($Initial, 2, 1) === '+' ? self::offsetInt(\substr($Initial, 3)) : 0;
             $Initial = '*';
             $Final = \count($SectionOffsets);
             if ($Final > 0 && isset($SectionOffsets[$Final - 1][0])) {
                 $Data = \substr($Data, ($SectionOffsets[$Final - 1][0] + $Remainder) * 2);
             }
             if ($Terminal !== '*' && $Terminal !== 'Z') {
-                $Data = \substr($Data, 0, $Terminal * 2);
+                $Data = \substr($Data, 0, self::offsetInt($Terminal) * 2);
                 $Terminal = '*';
             }
         } elseif (\substr($Initial, 0, 1) === 'S') {
             if (($PlusPos = \strpos($Initial, '+')) !== false) {
-                $SectionNum = \substr($Initial, 1, $PlusPos - 1) ?: 0;
-                $Remainder = \substr($Initial, $PlusPos + 1) ?: 0;
+                $SectionNum = self::offsetInt(\substr($Initial, 1, $PlusPos - 1));
+                $Remainder = self::offsetInt(\substr($Initial, $PlusPos + 1));
             } else {
-                $SectionNum = \substr($Initial, 1) ?: 0;
+                $SectionNum = self::offsetInt(\substr($Initial, 1));
                 $Remainder = 0;
             }
             $Initial = '*';
@@ -4106,19 +4109,72 @@ class Scanner
                 $Data = \substr($Data, ($SectionOffsets[$SectionNum][0] + $Remainder) * 2);
             }
             if ($Terminal !== '*' && $Terminal !== 'Z') {
-                $Data = \substr($Data, 0, $Terminal * 2);
+                $Data = \substr($Data, 0, self::offsetInt($Terminal) * 2);
                 $Terminal = '*';
             }
         } else {
             if ($Initial !== '*' && $Initial !== 'A') {
-                $Data = \substr($Data, $Initial * 2);
+                $Data = \substr($Data, self::offsetInt($Initial) * 2);
                 $Initial = '*';
             }
             if ($Terminal !== '*' && $Terminal !== 'Z') {
-                $Data = \substr($Data, 0, $Terminal * 2);
+                $Data = \substr($Data, 0, self::offsetInt($Terminal) * 2);
                 $Terminal = '*';
             }
         }
+    }
+
+    /**
+     * Reads an offset (or a similar number) given by a signature as an integer, ignoring
+     * anything unexpected that comes after it (e.g., the "maximum shift" some signatures
+     * written for other scanners carry, like the ",4000" of "SL+0,4000"), so that
+     * unexpected data in a signature can't cause errors or odd arithmetic.
+     *
+     * @param mixed $Value The value as it appears in the signature.
+     * @return int The offset (zero when there isn't one).
+     */
+    private static function offsetInt($Value): int
+    {
+        return \preg_match('~^-?\d{1,15}~', (string)$Value, $Matches) ? (int)$Matches[0] : 0;
+    }
+
+    /**
+     * Rewrites the large counted repeats of hexadecimal byte pairs which regular expression
+     * signatures can contain (e.g., "(?:..){11060,}") into an equivalent form which is far
+     * smaller once compiled (PCRE compiles each repetition of a group separately, so
+     * very large counts can exceed its limits, and the signature then never matches).
+     * A repeated single character is compiled as one instruction regardless of its count:
+     * "(?:..){N,M}" is the same as ".{2N}(?:..){0,M-N}", "(?:..){N,}" the same as
+     * ".{2N}(?:..)*", and "(?:..){N}" the same as ".{2N}". Anything that can't be
+     * rewritten equivalently is left as it is.
+     *
+     * @param string $Pattern The regular expression (as written in the signature).
+     * @return string The regular expression.
+     */
+    private function compactRepeats(string $Pattern): string
+    {
+        if (\strpos($Pattern, '(?:..){') === false) {
+            return $Pattern;
+        }
+        return \preg_replace_callback('~\(\?:\.\.\)\{(\d{1,6})(?:(,)(\d{0,6}))?\}~', function ($Matches): string {
+            $Min = (int)$Matches[1];
+            $Bounded = isset($Matches[3]) && $Matches[3] !== '';
+            $Open = isset($Matches[2]) && !$Bounded;
+            $Optional = $Bounded ? (int)$Matches[3] - $Min : 0;
+
+            /** Small counts compile fine as they are, and counts which can't be rewritten are left alone. */
+            if ($Min * 2 > 65535 || $Optional < 0 || ($Min < 256 && $Optional < 256)) {
+                return $Matches[0];
+            }
+            $Out = $Min > 0 ? '.{' . ($Min * 2) . '}' : '';
+            if ($Open) {
+                return $Out . '(?:..)*';
+            }
+            if ($Bounded && $Optional > 0) {
+                return $Out . '(?:..){0,' . $Optional . '}';
+            }
+            return $Out;
+        }, $Pattern) ?? $Pattern;
     }
 
     /**

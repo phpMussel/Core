@@ -2100,6 +2100,73 @@ if ($QuineErrors !== []) {
     exit(89);
 }
 
+// Signatures containing unexpected data mustn't cause PHP errors, and regular expression signatures too large to compile must still work.
+$SafeguardDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_safeguard_' . getmypid() . DIRECTORY_SEPARATOR;
+mkdir($SafeguardDirectory);
+mkdir($SafeguardDirectory . 'sigs');
+$SafeguardSigs = "phpMussel@\n" . implode("\n", [
+    /** Real signatures (taken from the ClamAV-derived set) which exceed PCRE's compiled size limit when written naively. */
+    "\x1a \x17\x12Safeguard-Big1:" . bin2hex('Sentinel start ') . '(?:..){11060,}' . bin2hex(' sentinel end'),
+    "\x1a \x15\x12Safeguard-Big2:" . bin2hex('Alpha') . '(?:..){400,500}' . bin2hex('Beta') . '(?:..){18000,}' . bin2hex('Gamma') . '(?:..){4400,}' . bin2hex('Delta'),
+    /** Offsets written in a form that other scanners use ("offset,maximum shift"). */
+    "\x1a\x30\x10\x10Safeguard-Offset1:" . bin2hex('offsettest1') . ':SL+0,4000:*',
+    "\x1a\x30\x10\x10Safeguard-Offset2:" . bin2hex('offsettest2') . ':S0+0,30:*',
+    "\x1a\x30\x10\x10Safeguard-Offset3:" . bin2hex('offsettest3') . ':0,100:*',
+]) . "\n";
+file_put_contents($SafeguardDirectory . 'sigs' . DIRECTORY_SEPARATOR . 'phpmussel_regex.db', $SafeguardSigs);
+$SafeguardLoader = new \phpMussel\Core\Loader($Config, '', '', $SafeguardDirectory . 'sigs' . DIRECTORY_SEPARATOR);
+$SafeguardLoader->Configuration['signatures']['active'] = 'phpmussel_regex.db';
+$SafeguardScanner = new \phpMussel\Core\Scanner($SafeguardLoader);
+$SafeguardErrors = [];
+set_error_handler(function ($Number, $Message, $File, $Line) use (&$SafeguardErrors) {
+    $SafeguardErrors[] = $Message . ' (' . basename($File) . ':' . $Line . ')';
+    return true;
+});
+$SafeguardScan = function (string $Name, string $Content) use ($SafeguardScanner, $SafeguardLoader, $SafeguardDirectory): string {
+    $Path = $SafeguardDirectory . $Name;
+    file_put_contents($Path, $Content);
+    $SafeguardScanner->scan($Path, 1);
+    unlink($Path);
+    return implode(' ', $SafeguardLoader->ScanResultsText);
+};
+$SafeguardChecks = [
+    /** [Content, name, expected detection (or empty for none)] */
+    ['Sentinel start ' . str_repeat('ab', 12000) . ' sentinel end', 'big1_hit.txt', 'Safeguard-Big1'],
+    ['Sentinel start ' . str_repeat('ab', 12000), 'big1_miss.txt', ''],
+    ['Alpha' . str_repeat('x', 450) . 'Beta' . str_repeat('y', 20000) . 'Gamma' . str_repeat('z', 9000) . 'Delta', 'big2_hit.txt', 'Safeguard-Big2'],
+    ['Alpha' . str_repeat('x', 450) . 'Beta' . str_repeat('y', 20000) . 'Gamma' . str_repeat('z', 9000), 'big2_miss.txt', ''],
+    ['Alpha' . str_repeat('x', 300) . 'Beta' . str_repeat('y', 20000) . 'Gamma' . str_repeat('z', 9000) . 'Delta', 'big2_miss_short.txt', ''],
+    ['Alpha' . str_repeat('x', 450) . 'Beta' . str_repeat('y', 100) . 'Gamma' . str_repeat('z', 9000) . 'Delta', 'big2_miss_short2.txt', ''],
+    /** Exact boundaries of the repeat counts (11060 bytes are required for the first, 400 to 500 bytes for the bounded one). */
+    ['Sentinel start ' . str_repeat('q', 11060) . ' sentinel end', 'big1_min.txt', 'Safeguard-Big1'],
+    ['Sentinel start ' . str_repeat('q', 11059) . ' sentinel end', 'big1_under.txt', ''],
+    ['Alpha' . str_repeat('x', 400) . 'Beta' . str_repeat('y', 18000) . 'Gamma' . str_repeat('z', 4400) . 'Delta', 'big2_min.txt', 'Safeguard-Big2'],
+    ['Alpha' . str_repeat('x', 399) . 'Beta' . str_repeat('y', 18000) . 'Gamma' . str_repeat('z', 4400) . 'Delta', 'big2_under1.txt', ''],
+    ['Alpha' . str_repeat('x', 500) . 'Beta' . str_repeat('y', 18000) . 'Gamma' . str_repeat('z', 4400) . 'Delta', 'big2_max.txt', 'Safeguard-Big2'],
+    ['Alpha' . str_repeat('x', 501) . 'Beta' . str_repeat('y', 18000) . 'Gamma' . str_repeat('z', 4400) . 'Delta', 'big2_over1.txt', ''],
+    ['Alpha' . str_repeat('x', 450) . 'Beta' . str_repeat('y', 17999) . 'Gamma' . str_repeat('z', 4400) . 'Delta', 'big2_under2.txt', ''],
+    ['Alpha' . str_repeat('x', 450) . 'Beta' . str_repeat('y', 18000) . 'Gamma' . str_repeat('z', 4399) . 'Delta', 'big2_under3.txt', ''],
+    ['abc offsettest1 abc', 'offset1.txt', 'Safeguard-Offset1'],
+    ['abc offsettest2 abc', 'offset2.txt', 'Safeguard-Offset2'],
+    ['abc offsettest3 abc', 'offset3.txt', 'Safeguard-Offset3'],
+];
+foreach ($SafeguardChecks as [$Content, $Name, $Detection]) {
+    $Result = $SafeguardScan($Name, $Content);
+    if (($Detection === '') ? ($Result !== '' && strpos($Result, 'Safeguard-') !== false) : (strpos($Result, $Detection) === false)) {
+        restore_error_handler();
+        echo 'Signature safeguards didn\'t work as expected. (failed check: ' . $Name . ' => ' . $Result . ')' . PHP_EOL;
+        exit(90);
+    }
+}
+restore_error_handler();
+unlink($SafeguardDirectory . 'sigs' . DIRECTORY_SEPARATOR . 'phpmussel_regex.db');
+rmdir($SafeguardDirectory . 'sigs');
+@rmdir($SafeguardDirectory);
+if ($SafeguardErrors !== []) {
+    echo 'Signatures containing unexpected data caused PHP errors: ' . implode('; ', array_unique($SafeguardErrors)) . PHP_EOL;
+    exit(91);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

@@ -4297,6 +4297,13 @@ class Scanner
     /**
      * Quine detection for the archive handler.
      *
+     * In computing, a "quine" is defined as a computer program that takes no
+     * input and outputs an exact copy of its own source code. A "quine" in the
+     * context of the archive handler is an archived or compressed file which
+     * contains or unpacks an exact copy of itself. Such a thing could be
+     * dangerous for a system or an app which automatically searches in or
+     * unpacks from archives and compressed files recursively.
+     *
      * @param int $ScanDepth The current scan depth.
      * @param string $ParentHash Parent data hash.
      * @param int $ParentLen Parent data length.

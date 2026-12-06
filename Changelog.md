@@ -255,4 +255,8 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 
 ### In development (will likely be v3.9.1)
 
+#### Bugs fixed.
+- [2026.12.06]: At the beginning of a new scan, attempting to read a non-existent signature file could trigger a fatal error at `organiseSigFiles`, causing the scan to fail and, if running in CLI mode at the time, the CLI loop to prematurely terminate; Fixed.
+
+#### Other changes.
 - [2026.12.04]: Archive chameleon attack detection now also covers 7z, xz, zstd, lz4, lzip, cab, ar/deb, lha/lzh, tgz, tbz, txz, tzst, jar, war, ear, apk and aar, and office document chameleon attack detection now also covers OOXML (docx, xlsx, pptx and variants) and OpenDocument (odt, ods, odp and variants) files.

@@ -3535,7 +3535,13 @@ class Scanner
 
         foreach (\explode(',', $this->Loader->Configuration['signatures']['active']) as $File) {
             $File = (\strpos($File, ':') === false) ? $File : \substr($File, \strpos($File, ':') + 1);
-            $Handle = \fopen($this->Loader->SignaturesPath . $File, 'rb');
+            if (
+                !\is_readable($this->Loader->SignaturesPath . $File) ||
+                !\is_file($this->Loader->SignaturesPath . $File) ||
+                !\is_resource($Handle = \fopen($this->Loader->SignaturesPath . $File, 'rb'))
+            ) {
+                continue;
+            }
             if (\fread($Handle, 9) !== 'phpMussel') {
                 \fclose($Handle);
                 continue;

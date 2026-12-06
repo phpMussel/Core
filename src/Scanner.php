@@ -4308,6 +4308,11 @@ class Scanner
     {
         $this->Loader->InstanceCache['Quine'][$ScanDepth - 1] = [$ParentHash, $ParentLen];
         for ($Iterate = 0; $Iterate < $ScanDepth; $Iterate++) {
+            /** Levels above the first archive (e.g., the directory containing it) aren't archives and have nothing to compare. */
+            if (!isset($this->Loader->InstanceCache['Quine'][$Iterate])) {
+                continue;
+            }
+
             if ($this->Loader->InstanceCache['Quine'][$Iterate][0] === $ChildHash && $this->Loader->InstanceCache['Quine'][$Iterate][1] === $ChildLen) {
                 return true;
             }

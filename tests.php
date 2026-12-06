@@ -2076,6 +2076,30 @@ if ($Disabled) {
 }
 @rmdir(sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_chameleon_' . getmypid());
 
+// Scanning a directory containing archives (so that the archives are at a depth greater than zero) mustn't cause any PHP errors.
+$QuineDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_quine_' . getmypid();
+if (!is_dir($QuineDirectory)) {
+    mkdir($QuineDirectory);
+}
+foreach (['zip_basic.zip', 'tar_gnu.tar', '7z_plain.7z'] as $QuineFile) {
+    copy($TestsPath . $QuineFile, $QuineDirectory . DIRECTORY_SEPARATOR . $QuineFile);
+}
+$QuineErrors = [];
+set_error_handler(function ($Number, $Message, $File, $Line) use (&$QuineErrors) {
+    $QuineErrors[] = $Message . ' (' . basename($File) . ':' . $Line . ')';
+    return true;
+});
+$Scanner->scan($QuineDirectory, 1);
+restore_error_handler();
+foreach (['zip_basic.zip', 'tar_gnu.tar', '7z_plain.7z'] as $QuineFile) {
+    unlink($QuineDirectory . DIRECTORY_SEPARATOR . $QuineFile);
+}
+rmdir($QuineDirectory);
+if ($QuineErrors !== []) {
+    echo 'Scanning a directory containing archives caused PHP errors: ' . implode('; ', array_unique($QuineErrors)) . PHP_EOL;
+    exit(89);
+}
+
 restore_error_handler();
 
 echo 'All tests passed.' . PHP_EOL;

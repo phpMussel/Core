@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.12.04).
+ * This file: The scanner (last modified: 2026.12.06).
  */
 
 namespace phpMussel\Core;
@@ -72,26 +72,26 @@ class Scanner
      *      all extensions starting with the same three characters.
      */
     private const CHAMELEON_ARCHIVES = [
-        'zip*' => ['Zip', [[0, "PK"]]],
-        'jar' => ['Zip', [[0, "PK"]]],
-        'war' => ['Zip', [[0, "PK"]]],
-        'ear' => ['Zip', [[0, "PK"]]],
-        'apk' => ['Zip', [[0, "PK"]]],
-        'aar' => ['Zip', [[0, "PK"]]],
-        'rar' => ['Rar', [[0, "Rar!"], [0, "RE~^"]]],
+        'zip*' => ['Zip', [[0, 'PK']]],
+        'jar' => ['Zip', [[0, 'PK']]],
+        'war' => ['Zip', [[0, 'PK']]],
+        'ear' => ['Zip', [[0, 'PK']]],
+        'apk' => ['Zip', [[0, 'PK']]],
+        'aar' => ['Zip', [[0, 'PK']]],
+        'rar' => ['Rar', [[0, 'Rar!'], [0, 'RE~^']]],
         'gz' => ['Gzip', [[0, "\x1F\x8B"]]],
         'tgz' => ['Gzip', [[0, "\x1F\x8B"]]],
-        'bz2' => ['Bzip2', [[0, "BZh"]]],
-        'tbz' => ['Bzip2', [[0, "BZh"]]],
-        'tbz2' => ['Bzip2', [[0, "BZh"]]],
+        'bz2' => ['Bzip2', [[0, 'BZh']]],
+        'tbz' => ['Bzip2', [[0, 'BZh']]],
+        'tbz2' => ['Bzip2', [[0, 'BZh']]],
         '7z' => ['7z', [[0, "7z\xBC\xAF\x27\x1C"]]],
         'xz' => ['Xz', [[0, "\xFD7zXZ\x00"]]],
         'txz' => ['Xz', [[0, "\xFD7zXZ\x00"]]],
         'zst' => ['Zstandard', [[0, '~^(?:\x28\xB5\x2F\xFD|[\x50-\x5F]\x2A\x4D\x18)~']]],
         'tzst' => ['Zstandard', [[0, '~^(?:\x28\xB5\x2F\xFD|[\x50-\x5F]\x2A\x4D\x18)~']]],
         'lz4' => ['Lz4', [[0, '~^(?:\x04\x22\x4D\x18|\x02\x21\x4C\x18|[\x50-\x5F]\x2A\x4D\x18)~']]],
-        'lz' => ['Lzip', [[0, "LZIP"]]],
-        'cab' => ['Cab', [[0, "MSCF"]]],
+        'lz' => ['Lzip', [[0, 'LZIP']]],
+        'cab' => ['Cab', [[0, 'MSCF']]],
         'ar' => ['Ar', [[0, "!<arch>\n"]]],
         'deb' => ['Ar', [[0, "!<arch>\n"]]],
         'lzh' => ['Lha', [[2, '~^-l[hz][\dds]-~']]],
@@ -3740,7 +3740,7 @@ class Scanner
         $this->Loader->InstanceCache['ignoreme'] = false;
 
         /** Byte 0 confirms whether the signature name uses shorthand. */
-        if ($VN[0] !== "\x1A") {
+        if (\substr($VN, 0, 1) !== "\x1A") {
             return $VN;
         }
 
@@ -3753,7 +3753,7 @@ class Scanner
         $Out = '';
 
         /** Byte 1 contains vendor name and signature metadata information. */
-        $Nibbles = $this->splitNibble($VN[1]);
+        $Nibbles = $this->splitNibble(\substr($VN, 1, 1));
 
         /** Populate vendor name. */
         if (
@@ -3788,7 +3788,7 @@ class Scanner
         }
 
         /** Byte 2 contains vector information. */
-        $Nibbles = $this->splitNibble($VN[2]);
+        $Nibbles = $this->splitNibble(\substr($VN, 2, 1));
 
         /** Populate vector information. */
         if (!empty($this->Loader->InstanceCache['shorthand.yml']['Vector Shorthand'][$Nibbles[0]][$Nibbles[1]])) {
@@ -3796,7 +3796,7 @@ class Scanner
         }
 
         /** Byte 3 contains malware type information. */
-        $Nibbles = $this->splitNibble($VN[3]);
+        $Nibbles = $this->splitNibble(\substr($VN, 3, 1));
 
         /** Populate malware type information. */
         if (!empty($this->Loader->InstanceCache['shorthand.yml']['Malware Type Shorthand'][$Nibbles[0]][$Nibbles[1]])) {

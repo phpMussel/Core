@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: Tar handler (last modified: 2026.12.01).
+ * This file: Tar handler (last modified: 2026.12.06).
  */
 
 namespace phpMussel\Core;
@@ -90,7 +90,7 @@ class TarHandler extends ArchiveHandler
         if ($Magic === "ustar\0" || $Magic === 'ustar ') {
             return true;
         }
-        if (\strlen($Data) < 512 || $Data[0] === "\0") {
+        if (\strlen($Data) < 512 || \substr($Data, 0, 1) === "\0") {
             return false;
         }
         $Header = \substr($Data, 0, 512);
@@ -187,7 +187,7 @@ class TarHandler extends ArchiveHandler
         if ($Field === '') {
             return 0;
         }
-        $First = \ord($Field[0]);
+        $First = \ord(\substr($Field, 0, 1));
         if ($First & 0x80) {
             if ($First & 0x40) {
                 return 0;

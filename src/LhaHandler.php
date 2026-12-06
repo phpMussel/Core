@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: LHA (LZH) handler (last modified: 2026.12.01).
+ * This file: LHA (LZH) handler (last modified: 2026.12.06).
  */
 
 namespace phpMussel\Core;
@@ -85,8 +85,8 @@ class LhaHandler extends ArchiveHandler
         return (
             \strlen($Data) >= 22 &&
             \preg_match('~^-l[hz][\dds]-$~', \substr($Data, 2, 5)) === 1 &&
-            \ord($Data[20]) <= 3 &&
-            \ord($Data[0]) > 0
+            \ord(\substr($Data, 20, 1)) <= 3 &&
+            \ord(\substr($Data, 0, 1)) > 0
         );
     }
 

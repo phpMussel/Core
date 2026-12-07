@@ -253,7 +253,7 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 - [2026.12.01]: Tar handling now supports GNU, PAX and V7 archives (long names, base-256 sizes), and tar, zip and rar content is limited in size by `max_decompressed_entry_size` and `max_decompressed_total_size`; rar entries sharing a name are all scanned.
 - [2026.12.02]: Password-protected legacy Word, Excel and PowerPoint files (.doc, .xls, .ppt) are now recognised as encrypted, and their scans are marked as partial.
 
-### In development (will likely be v3.9.1)
+### v3.9.1
 
 #### Bugs fixed.
 - [2026.12.06]: At the beginning of a new scan, attempting to read a non-existent signature file could trigger a fatal error at `organiseSigFiles`, causing the scan to fail and, if running in CLI mode at the time, the CLI loop to prematurely terminate; Fixed.

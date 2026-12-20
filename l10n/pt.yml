@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Portuguese language data (last modified: 2026.12.16).
+# This file: Portuguese language data (last modified: 2026.12.20).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -67,7 +67,7 @@ response:
   pt-PT: "Detetada adulteração potencialmente perigosa do ficheiro"
  Error: "Erro"
  Failed (missing required extensions): "Falha (extensões necessárias ausentes)!"
- Failed to access %s: {"pt-BR": "Falha ao acessar \"%s\"!", "pt-PT": "Falha ao aceder ao \"%s\"!"}
+ Failed to access %s: {"pt-BR": "Falha ao acessar \"%s\"!", "pt-PT": "Falha ao aceder a \"%s\"!"}
  Filename manipulation detected: {"pt-BR": "Manipulação de nome de arquivo detectada", "pt-PT": "Manipulação de nome de ficheiro detetada"}
  Filesize limit exceeded: {"pt-BR": "Limite de tamanho de arquivo excedido", "pt-PT": "Limite de dimensão de ficheiro excedido"}
  Filetype blacklisted: {"pt-BR": "Tipo de arquivo bloqueado", "pt-PT": "Tipo de ficheiro bloqueado"}

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Swedish language data (last modified: 2026.12.16).
+# This file: Swedish language data (last modified: 2026.12.22).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -79,5 +79,5 @@ response:
  Signature file missing: "Signaturfil saknas"
  Started: "Börjat"
  Task failed because a necessary component is unavailable: "Uppgiften misslyckades eftersom en nödvändig komponent inte är tillgänglig."
- Too many URLs: "För många URLer"
+ Too many URLs: "För många URL:er"
  Too many files in the archive: "För många filer i arkivet"

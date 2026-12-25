@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: English language data (last modified: 2026.11.28).
+# This file: English language data (last modified: 2026.12.26).
 ##/
 
 SafeBrowseLookup:
@@ -52,7 +52,7 @@ response:
  Detected %s: "Detected %s"
  Detected control characters: "Detected control characters"
  Detected corrupted PE: "Detected corrupted PE"
- Detected encrypted archive: "Detected encrypted archive; Encrypted archives not permitted"
+ Detected encrypted archive: "Detected encrypted archive or container; Encrypted archives and containers not permitted"
  Detected potentially dangerous file tampering: "Detected potentially dangerous file tampering"
  Error: "Error"
  Failed (missing required extensions): "Failed (missing required extensions)!"

@@ -84,7 +84,7 @@ $Expected = [
     'c8ff1888b2802f8824a59191d4ad0a7f5261840541044ca5313fd4ca0962063b:20:hash_testfile_sha1.txt' => 'Detected phpMussel-Testfile.HASH.SHA1 (hash_testfile_sha1.txt)!',
     'd188d46c87f2174c78ed4aaf8b0d24bfafc684c789df36572110355f59443ff7:632:graphics_standard_testfile.gif' => 'Detected phpMussel-Testfile.Graphics.Standard (graphics_standard_testfile.gif)!',
     'd1e1ec9461e107beee203d2c7f909d0dab026046a89d5b9a84bece02b5b93ca9:31662:swf_standard_testfile.swf' => 'Detected phpMussel-Testfile.SWF.Standard (swf_standard_testfile.swf)!',
-    'd45d5d9df433aefeacaece6162b835e6474d6fcb707d24971322ec429707c58f:185:encrypted.zip' => 'Detected encrypted archive; Encrypted archives not permitted (encrypted.zip)!',
+    'd45d5d9df433aefeacaece6162b835e6474d6fcb707d24971322ec429707c58f:185:encrypted.zip' => 'Detected encrypted archive or container; Encrypted archives and containers not permitted (encrypted.zip)!',
     'dcacac499064454218823fbabff7e09b5b011c0c877ee6f215f35bffb195b6e9:654:ascii_standard_testfile.txt' => 'Detected phpMussel-Testfile.ASCII.Standard (ascii_standard_testfile.txt)!',
     'f90054161ed9c4ffcda720769cb1c563eb0fd0e770004db352c4e225522e9a93:22:hash_testfile_sha256.txt' => 'Detected phpMussel-Testfile.HASH.SHA256 (hash_testfile_sha256.txt)!',
     'fbb49f897c8f8310f6c5ecacbd541d6873b18c7119ba71688d1bcdd3d7ea98fe:1488:html_standard_testfile.html' => 'Detected phpMussel-Testfile.HTML.Standard (html_standard_testfile.html)!',
@@ -508,19 +508,20 @@ foreach (['samples/encrypted.zip', 'ole_encrypted.ole', 'samples/hello.txt'] as 
     $Scanner->scan($TestsPath . $Target, 1);
     $Reasons[$Target] = array_values($Loader->ScanResultsPartial);
 }
-/** Encrypted OLE files aren't blocked as encrypted archives (yet), so they must be marked as partial either way. */
+/** Encrypted OLE files are blocked like other encrypted containers when blocking is enabled (so they aren't partial scans then). */
 $Loader->Configuration['files']['block_encrypted_archives'] = true;
 $Scanner->scan($TestsPath . 'ole_encrypted.ole', 1);
 $Blocked = $Loader->ScanResultsPartial;
+$BlockedText = implode(' ', $Loader->ScanResultsText);
 $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
 if (
     $Reasons !== ['samples/encrypted.zip' => [['encrypted']], 'ole_encrypted.ole' => [['encrypted']], 'samples/hello.txt' => []]
 ) {
     $Fail = '$Reasons !== [\'samples/encrypted.zip\' => [[\'encrypted\']], \'ole_encrypted.ole\' => [[\'encrypted\']], \'samples/hello.txt\' => []]';
 } elseif (
-    count($Blocked) !== 1
+    $Blocked !== [] || stripos($BlockedText, 'encrypted') === false
 ) {
-    $Fail = 'count($Blocked) !== 1';
+    $Fail = '$Blocked !== [] || stripos($BlockedText, \'encrypted\') === false';
 }
 if (isset($Fail)) {
     echo 'The scanner didn\'t record encrypted content as partial as expected.' . ' (failed check: ' . $Fail . ')' . PHP_EOL;
@@ -556,6 +557,40 @@ foreach ($LegacyOffice as $File => $Expect) {
         $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
         echo 'The scanner didn\'t record encrypted legacy Office files as partial as expected. (failed check: ' . $File . ')' . PHP_EOL;
         exit(83);
+    }
+}
+$Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+
+// Test that encrypted legacy Office files, and encrypted PDF documents, are blocked when encrypted archives are being blocked (and ones which aren't encrypted aren't).
+$Loader->Configuration['files']['block_encrypted_archives'] = true;
+foreach ($LegacyOffice as $File => $Expect) {
+    $Scanner->scan($TestsPath . $File, 1);
+    if ((stripos(implode(' ', $Loader->ScanResultsText), 'encrypted') !== false) !== $Expect || ($Expect && $Loader->ScanResultsPartial !== [])) {
+        $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+        echo 'The scanner didn\'t block encrypted legacy Office files as expected. (failed check: ' . $File . ')' . PHP_EOL;
+        exit(92);
+    }
+}
+$EncryptedPdfs = [
+    /** [Description, content, whether it's encrypted] */
+    ['classic trailer (LF)', "%PDF-1.4\n1 0 obj\n<</Type/Catalog>>\nendobj\nxref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R\n/Encrypt 2 0 R>>\nstartxref\n0\n%%EOF\n", true],
+    ['classic trailer (CR)', "%PDF-1.5\r1 0 obj\r<</Type/Catalog>>\rendobj\rtrailer\r<</Root 1 0 R/Encrypt 5 0 R>>\r", true],
+    ['not encrypted', "%PDF-1.4\n1 0 obj\n<</Type/Catalog>>\nendobj\nxref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Root 1 0 R>>\nstartxref\n0\n%%EOF\n", false],
+];
+foreach ([true, false] as $Blocking) {
+    $Loader->Configuration['files']['block_encrypted_archives'] = $Blocking;
+    foreach ($EncryptedPdfs as [$Description, $Content, $Encrypted]) {
+        $PdfPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'phpmussel_encpdf_' . getmypid() . '.pdf';
+        file_put_contents($PdfPath, $Content . '% ' . ($Blocking ? 'on' : 'off') . $Description);
+        $Scanner->scan($PdfPath, 1);
+        unlink($PdfPath);
+        $WasBlocked = stripos(implode(' ', $Loader->ScanResultsText), 'encrypted') !== false;
+        $WasPartial = $Loader->ScanResultsPartial !== [];
+        if ($WasBlocked !== ($Encrypted && $Blocking) || $WasPartial !== ($Encrypted && !$Blocking)) {
+            $Loader->Configuration['files']['block_encrypted_archives'] = $Original;
+            echo 'The scanner didn\'t handle encrypted PDF documents as expected. (failed check: ' . $Description . ', ' . ($Blocking ? 'blocking' : 'not blocking') . ')' . PHP_EOL;
+            exit(93);
+        }
     }
 }
 $Loader->Configuration['files']['block_encrypted_archives'] = $Original;

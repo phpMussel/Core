@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The scanner (last modified: 2026.12.07).
+ * This file: The scanner (last modified: 2026.12.26).
  */
 
 namespace phpMussel\Core;
@@ -3367,8 +3367,20 @@ class Scanner
                 /** Used to count the number of entries processed. */
                 $Processed = 0;
 
-                /** Documents declare encryption as a whole (their contents can't be scanned if it isn't blocked). */
+                /** Documents declare encryption as a whole (their contents can't be scanned unless the encryption is blocked). */
                 if (($Handler === 'PdfHandler' || $Handler === 'OleHandler') && $ArchiveObject->EntryIsEncrypted()) {
+                    if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
+                        $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
+                            $this->Loader->L10N->getString('grammar_exclamation_mark'),
+                            \sprintf(
+                                $this->Loader->L10N->getString('grammar_brackets'),
+                                $this->Loader->L10N->getString('response.Detected encrypted archive'),
+                                $ItemRef
+                            )
+                        ), -4, $ScanDepth);
+                        unset($ArchiveObject, $Pointer, $PointerObject);
+                        return;
+                    }
                     $this->markPartial($ItemRef, 'encrypted');
                 }
 
@@ -3403,9 +3415,12 @@ class Scanner
                         if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
                             /** Blocking encrypted archives. */
                             $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
-                                $this->Loader->L10N->getString('grammar_brackets'),
-                                $this->Loader->L10N->getString('response.Detected encrypted archive'),
-                                $ItemRef
+                                $this->Loader->L10N->getString('grammar_exclamation_mark'),
+                                \sprintf(
+                                    $this->Loader->L10N->getString('grammar_brackets'),
+                                    $this->Loader->L10N->getString('response.Detected encrypted archive'),
+                                    $ItemRef
+                                )
                             ), -4, $ScanDepth);
                             unset($ArchiveObject, $Pointer, $PointerObject);
                             return;

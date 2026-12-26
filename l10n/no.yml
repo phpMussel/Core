@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Norwegian language data (last modified: 2026.12.16).
+# This file: Norwegian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "Oppdaget %s"
  Detected control characters: "Oppdaget kontrolltegn"
  Detected corrupted PE: "Oppdaget ødelagt PE"
- Detected encrypted archive: "Oppdaget kryptert arkiv; Krypterte arkiver er ikke tillatt"
+ Detected encrypted archive: "Oppdaget kryptert arkiv eller beholder; krypterte arkiver og beholdere er ikke tillatt"
  Detected potentially dangerous file tampering: "Oppdaget potensielt farlig filhindring"
  Error: "Feil"
  Failed (missing required extensions): "Mislyktes (mangler nødvendige utvidelser)!"

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Dutch language data (last modified: 2026.12.16).
+# This file: Dutch language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -55,7 +55,7 @@ response:
  Detected %s: "Gedetecteerd %s"
  Detected control characters: "Gedetecteerd controle karakters"
  Detected corrupted PE: "Gedetecteerd beschadigd PE"
- Detected encrypted archive: "Gedetecteerd gecodeerde archief; Gecodeerde archieven niet toegestaan"
+ Detected encrypted archive: "Versleuteld archief of container gedetecteerd; versleutelde archieven en containers zijn niet toegestaan"
  Detected potentially dangerous file tampering: "Gedetecteerd potentieel gevaarlijke bestandswijziging"
  Error: "Fout"
  Failed (missing required extensions): "Mislukt (ontbrekende vereiste extensies)!"

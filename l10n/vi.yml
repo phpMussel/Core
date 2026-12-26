@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Vietnamese language data (last modified: 2026.12.16).
+# This file: Vietnamese language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "Đã được phát hiện %s"
  Detected control characters: "Ký tự điều khiển đã được phát hiện"
  Detected corrupted PE: "Lối của PE đã được phát hiện ra"
- Detected encrypted archive: "Kho đã mã hóa đã được phát hiện; Kho đã mã hóa chưa có sự cho phép"
+ Detected encrypted archive: "Đã phát hiện tập tin lưu trữ hoặc vùng chứa được mã hóa; tập tin lưu trữ và vùng chứa được mã hóa không được phép"
  Detected potentially dangerous file tampering: "Tập tin có khả năng gây nguy hiểm được phát hiện"
  Error: "Lỗi"
  Failed (missing required extensions): "Thất bại (phần nối cần thiết bị thiểu)!"
@@ -80,4 +80,4 @@ response:
  Started: "Đã bắt đầu"
  Task failed because a necessary component is unavailable: "Tác vụ không thành công vì không có thành phần cần thiết."
  Too many URLs: "Quá nhiều URL"
- Too many files in the archive: "Quá nhiều tập tin trong kho lưu trữ"
+ Too many files in the archive: "Quá nhiều tập tin trong lưu trữ"

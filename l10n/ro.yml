@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Romanian language data (last modified: 2026.12.16).
+# This file: Romanian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -65,7 +65,7 @@ response:
  Detected %s: "Detectat %s"
  Detected control characters: "Caractere de control detectate"
  Detected corrupted PE: "S-a detectat PE corupt"
- Detected encrypted archive: "Arhivă criptată detectată; Arhivele criptate nu sunt permise"
+ Detected encrypted archive: "A fost detectată o arhivă sau un container criptat; arhivele și containerele criptate nu sunt permise"
  Detected potentially dangerous file tampering: "S-a detectat o modificare potențial periculoasă a fișierelor"
  Error: "Eroare"
  Failed (missing required extensions): "A eșuat (lipsesc extensiile necesare)!"

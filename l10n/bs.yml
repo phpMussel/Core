@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Bosnian language data (last modified: 2026.12.16).
+# This file: Bosnian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -60,7 +60,7 @@ response:
  Detected %s: "Otkriven %s"
  Detected control characters: "Otkriveni kontrolni znakovi"
  Detected corrupted PE: "Otkriven je oštećen PE"
- Detected encrypted archive: "Otkrivena je šifrovana arhiva; Šifrovane arhive nisu dozvoljene"
+ Detected encrypted archive: "Otkrivena šifrovana arhiva ili kontejner; šifrovane arhive i kontejneri nisu dozvoljeni"
  Detected potentially dangerous file tampering: "Otkriveno je potencijalno opasno neovlašteno mijenjanje datoteka"
  Error: "Greška"
  Failed (missing required extensions): "Nije uspjelo (nedostaju potrebne ekstenzije)!"

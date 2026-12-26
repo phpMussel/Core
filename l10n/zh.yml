@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Chinese language data (last modified: 2026.12.16).
+# This file: Chinese language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -60,7 +60,9 @@ response:
  Detected %s: {"zh-Hans": "检测到 %s", "zh-Hant": "偵測到 %s"}
  Detected control characters: {"zh-Hans": "检测到控制字符", "zh-Hant": "偵測到控制字元"}
  Detected corrupted PE: {"zh-Hans": "检测到损坏的 PE", "zh-Hant": "偵測到損壞的 PE"}
- Detected encrypted archive: {"zh-Hans": "检测到加密压缩包；不允许加密压缩包", "zh-Hant": "偵測到加密壓縮檔；不允許加密壓縮檔"}
+ Detected encrypted archive:
+  zh-Hans: "检测到加密归档文件或容器；不允许加密归档文件或容器"
+  zh-Hant: "偵測到加密封存檔或容器；不允許加密封存檔或容器"
  Detected potentially dangerous file tampering: {"zh-Hans": "检测到可能危险的文件篡改", "zh-Hant": "偵測到可能危險的檔案竄改"}
  Error: {"zh-Hans": "错误", "zh-Hant": "錯誤"}
  Failed (missing required extensions): {"zh-Hans": "失败（缺少必需的扩展）！", "zh-Hant": "失敗（缺少必要的擴充功能）！"}

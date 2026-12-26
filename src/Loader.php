@@ -8,7 +8,7 @@
  * License: GNU/GPLv2
  * @see LICENSE.txt
  *
- * This file: The loader (last modified: 2026.12.04).
+ * This file: The loader (last modified: 2026.12.26).
  */
 
 namespace phpMussel\Core;
@@ -98,7 +98,7 @@ class Loader
     /**
      * @var string phpMussel version number (SemVer).
      */
-    public $ScriptVersion = '3.9.1';
+    public $ScriptVersion = '3.10.0';
 
     /**
      * @var string phpMussel version identifier (complete notation).

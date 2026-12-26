@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Farsi language data (last modified: 2026.12.16).
+# This file: Farsi language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -62,7 +62,7 @@ response:
  Detected %s: "%s شناسایی شد"
  Detected control characters: "کاراکترهای کنترلی شناسایی شده"
  Detected corrupted PE: "PE خراب شناسایی شد"
- Detected encrypted archive: "بایگانی رمزگذاری شده شناسایی شد. آرشیو های رمزگذاری شده مجاز نیستند"
+ Detected encrypted archive: "آرشیو یا کانتینر رمزگذاری‌شده شناسایی شد؛ استفاده از آرشیوها و کانتینرهای رمزگذاری‌شده مجاز نیست"
  Detected potentially dangerous file tampering: "دستکاری خطرناک فایلی شناسایی شد"
  Error: "خطا"
  Failed (missing required extensions): "ناموفق (پسوند های مورد نیاز از دست رفته است)!"

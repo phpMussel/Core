@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Japanese language data (last modified: 2026.12.16).
+# This file: Japanese language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "%sを検出しました"
  Detected control characters: "制御文字を検出しました"
  Detected corrupted PE: "破損ＰＥを検出しました"
- Detected encrypted archive: "暗号化されたアーカイブ検出：暗号化されたアーカイブは許可されていません"
+ Detected encrypted archive: "暗号化されたアーカイブまたはコンテナが検出されました；暗号化されたアーカイブおよびコンテナは許可されていません"
  Detected potentially dangerous file tampering: "検出された潜在的に危険なファイル改ざん"
  Error: "エラー"
  Failed (missing required extensions): "失敗（要求のあった拡張子がありません）！"

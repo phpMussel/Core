@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Portuguese language data (last modified: 2026.12.20).
+# This file: Portuguese language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -60,8 +60,8 @@ response:
  Detected control characters: {"pt-BR": "Caracteres de controle detectados", "pt-PT": "Caracteres de controle detetados"}
  Detected corrupted PE: {"pt-BR": "PE corrompido detectado", "pt-PT": "PE corrompido detetado"}
  Detected encrypted archive:
-  pt-BR: "Arquivo compactado criptografado detectado; arquivos compactados criptografados não são permitidos"
-  pt-PT: "Ficheiro comprimido criptografado detetado; ficheiros comprimidos criptografados não são permitidos"
+  pt-BR: "Arquivo compactado ou contêiner criptografado detectado; arquivos compactados e contêineres criptografados não são permitidos"
+  pt-PT: "Arquivo comprimido ou contentor encriptado detetado; arquivos comprimidos e contentores encriptados não são permitidos"
  Detected potentially dangerous file tampering:
   pt-BR: "Detectada adulteração potencialmente perigosa do arquivo"
   pt-PT: "Detetada adulteração potencialmente perigosa do ficheiro"

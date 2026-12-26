@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Malayalam language data (last modified: 2026.12.16).
+# This file: Malayalam language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -59,7 +59,7 @@ response:
  Detected %s: "%s കണ്ടെത്തി"
  Detected control characters: "നിയന്ത്രണ പ്രതീകങ്ങൾ കണ്ടെത്തി"
  Detected corrupted PE: "കേടായ PE കണ്ടെത്തി"
- Detected encrypted archive: "എൻക്രിപ്റ്റ് ചെയ്ത ആർക്കൈവ് കണ്ടെത്തി; എൻക്രിപ്റ്റ് ചെയ്ത ആർക്കൈവുകൾ അനുവദനീയമല്ല"
+ Detected encrypted archive: "എൻക്രിപ്റ്റ് ചെയ്ത ആർക്കൈവോ കണ്ടെയ്‌നറോ കണ്ടെത്തി; എൻക്രിപ്റ്റ് ചെയ്ത ആർക്കൈവുകളും കണ്ടെയ്‌നറുകളും അനുവദനീയമല്ല"
  Detected potentially dangerous file tampering: "അപകടകരമായേക്കാവുന്ന ഫയൽ കൃത്രിമത്വം കണ്ടെത്തി"
  Error: "പിശക്"
  Failed (missing required extensions): "പരാജയപ്പെട്ടു (ആവശ്യമായ വിപുലീകരണങ്ങൾ നഷ്‌ടമായി)!"

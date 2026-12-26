@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Afrikaans language data (last modified: 2026.12.16).
+# This file: Afrikaans language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "%s is bespeur"
  Detected control characters: "Kontrole karakters is bespeur"
  Detected corrupted PE: "Korrupte PE is bespeur"
- Detected encrypted archive: "Geënkripteerde argief is bespeur; Geënkripteerde argiewe word nie toegelaat nie"
+ Detected encrypted archive: "Geënkripteerde argief of houer bespeur; geënkripteerde argiewe en houers word nie toegelaat nie"
  Detected potentially dangerous file tampering: "Potensieel gevaarlike lêerpeutering is bespeur"
  Error: "Fout"
  Failed (missing required extensions): "Misluk (ontbreek vereiste uitbreidings)!"

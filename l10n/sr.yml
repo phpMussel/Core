@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Serbian language data (last modified: 2026.12.24).
+# This file: Serbian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -65,7 +65,7 @@ response:
  Detected %s: "Откривен %s"
  Detected control characters: "Откривени контролни знакови"
  Detected corrupted PE: "Откривен је оштећен ПЕ"
- Detected encrypted archive: "Откривена је шифрована архива; Шифроване архиве нису дозвољене"
+ Detected encrypted archive: "Откривена је шифрована архива или контејнер; шифроване архиве и контејнери нису дозвољени"
  Detected potentially dangerous file tampering: "Откривено је потенцијално опасно манипулисање датотекама"
  Error: "Грешка"
  Failed (missing required extensions): "Није успело (недостају потребна проширења)!"

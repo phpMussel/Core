@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Latvian language data (last modified: 2026.12.16).
+# This file: Latvian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -59,7 +59,7 @@ response:
  Detected %s: "Atrasts %s"
  Detected control characters: "Atrasts vadības simboli"
  Detected corrupted PE: "Atrasts bojāts PE"
- Detected encrypted archive: "Atrasts šifrēts arhīvs; Šifrēti arhīvi nav atļauti"
+ Detected encrypted archive: "Atrasts šifrēts arhīvs vai konteiners; šifrēti arhīvi un konteineri nav atļauti"
  Detected potentially dangerous file tampering: "Atrasts potenciāli bīstams faila viltojums"
  Error: "Kļūda"
  Failed (missing required extensions): "Neizdevās (trūkst nepieciešamo paplašinājumu)!"

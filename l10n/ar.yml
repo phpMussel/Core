@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Arabic language data (last modified: 2026.12.16).
+# This file: Arabic language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "الكشف %s"
  Detected control characters: "الكشف أحرف التحكم"
  Detected corrupted PE: "الكشف PE تلف"
- Detected encrypted archive: "كشف أرشيف المشفرة؛ أرشيف المشفرة غير مسموح"
+ Detected encrypted archive: "تم اكتشاف أرشيف أو حاوية مشفرة؛ الأرشيفات والحاويات المشفرة غير مسموح بها"
  Detected potentially dangerous file tampering: "الكشف العبث ملف يحتمل أن تكون خطرة"
  Error: "خطأ"
  Failed (missing required extensions): "فشل (مفقود ملحقات المطلوبة)!"

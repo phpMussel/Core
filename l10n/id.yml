@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Indonesian language data (last modified: 2026.12.16).
+# This file: Indonesian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "Terdeteksi %s"
  Detected control characters: "Terdeteksi kontrol karakter"
  Detected corrupted PE: "Terdeteksi rusak PE"
- Detected encrypted archive: "Terdeteksi arsip dienkripsi; Arsip dienkripsi tidak diizinkan"
+ Detected encrypted archive: "Terdeteksi arsip atau kontainer terenkripsi; arsip dan kontainer terenkripsi tidak diizinkan"
  Detected potentially dangerous file tampering: "Terdeteksi perubahan berpotensi berbahaya dalam file"
  Error: "Kesalahan"
  Failed (missing required extensions): "Gagal (hilang ekstensi yang dibutuhkan)!"

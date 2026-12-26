@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Bulgarian language data (last modified: 2026.12.16).
+# This file: Bulgarian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -64,7 +64,7 @@ response:
  Detected %s: "Открит %s"
  Detected control characters: "Открити контролни знаци"
  Detected corrupted PE: "Открит е повреден PE"
- Detected encrypted archive: "Открит криптиран архив; Не са разрешени криптирани архиви"
+ Detected encrypted archive: "Открит е криптиран архив или контейнер; криптираните архиви и контейнери не са разрешени"
  Detected potentially dangerous file tampering: "Открито е потенциално опасно подправяне на файл"
  Error: "Грешка"
  Failed (missing required extensions): "Неуспешно (липсват необходимите разширения)!"

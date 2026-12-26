@@ -3367,7 +3367,7 @@ class Scanner
                 /** Used to count the number of entries processed. */
                 $Processed = 0;
 
-                /** Documents declare encryption as a whole (their contents can't be scanned unless the encryption is blocked). */
+                /** Documents declare encryption as a whole (encryption would make their content impossible to scan regardless). */
                 if (($Handler === 'PdfHandler' || $Handler === 'OleHandler') && $ArchiveObject->EntryIsEncrypted()) {
                     if ($this->Loader->Configuration['files']['block_encrypted_archives']) {
                         $this->atHit($DataHash, $DataLen, $ItemRef, \sprintf(
@@ -3893,7 +3893,7 @@ class Scanner
                 'threatEntryTypes' => ['URL'],
                 'threatEntries' => $URLs
             ]
-        ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        ], \JSON_UNESCAPED_SLASHES | \JSON_PRETTY_PRINT);
 
         /** Fetch the cache entry for Google Safe Browsing, if it doesn't already exist. */
         if (!isset($this->Loader->InstanceCache['urlscanner_google'])) {

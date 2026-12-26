@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Malay language data (last modified: 2026.12.16).
+# This file: Malay language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "%s dikesan"
  Detected control characters: "Watak kawalan dikesan"
  Detected corrupted PE: "PE yang rosak dikesan"
- Detected encrypted archive: "Arkib yang disulitkan dikesan; Arkib yang disulitkan tidak dibenarkan"
+ Detected encrypted archive: "Arkib atau bekas yang disulitkan dikesan; arkib dan bekas yang disulitkan tidak dibenarkan"
  Detected potentially dangerous file tampering: "Dikesan gangguan fail yang berpotensi berbahaya"
  Error: "Ralat"
  Failed (missing required extensions): "Gagal (tiada sambungan yang diperlukan)!"

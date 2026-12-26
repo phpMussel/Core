@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Catalan language data (last modified: 2026.12.16).
+# This file: Catalan language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -55,7 +55,7 @@ response:
  Detected %s: "Detectat %s"
  Detected control characters: "Detectat caràcters de control"
  Detected corrupted PE: "Detectat un PE danyat"
- Detected encrypted archive: "Detectat un arxiu xifrat; No es permeten arxius xifrats"
+ Detected encrypted archive: "Detectat un arxiu o contenidor xifrat; no es permeten arxius ni contenidors xifrats"
  Detected potentially dangerous file tampering: "Detectat una manipulació de fitxers potencialment perillosa"
  Error: "Error"
  Failed (missing required extensions): "Fallat (falten les extensions necessàries)!"

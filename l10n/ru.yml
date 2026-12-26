@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Russian language data (last modified: 2026.12.16).
+# This file: Russian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -65,7 +65,7 @@ response:
  Detected %s: "Обнаружено %s"
  Detected control characters: "Обнаружены символы управления"
  Detected corrupted PE: "Обнаружена поврежденная ПЭ"
- Detected encrypted archive: "Обнаружен зашифрованный архив; Зашифрованные архивы не допускаются"
+ Detected encrypted archive: "Обнаружен зашифрованный архив или контейнер; зашифрованных архивов и контейнеров не допускается"
  Detected potentially dangerous file tampering: "Обнаружена потенциально опасная модификация файла"
  Error: "Ошибка"
  Failed (missing required extensions): "Не удалось (отсутствуют необходимые расширения)!"

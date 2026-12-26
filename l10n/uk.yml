@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Ukrainian language data (last modified: 2026.12.16).
+# This file: Ukrainian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -65,7 +65,7 @@ response:
  Detected %s: "Виявлено %s"
  Detected control characters: "Виявлені контрольні символи"
  Detected corrupted PE: "Обнаружен поврежденный ПЕ"
- Detected encrypted archive: "Виявлено зашифрований архів; Зашифровані архіви заборонені"
+ Detected encrypted archive: "Виявлено зашифрований архів або контейнер; зашифрованих архівів і контейнерів заборонено"
  Detected potentially dangerous file tampering: "Виявлено потенційно небезпечні зміни файлів"
  Error: "Помилка"
  Failed (missing required extensions): "Не пройшов (відсутні необхідні розширення)!"

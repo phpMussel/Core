@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Thai language data (last modified: 2026.12.16).
+# This file: Thai language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "ตรวจพบแล้ว %s"
  Detected control characters: "อักขระควบคุมถูกตรวจพบ"
  Detected corrupted PE: "PE เสียหายถูกตรวจพบ"
- Detected encrypted archive: "เก็บถาวรที่เข้ารหัสถูกตรวจพบ; เก็บถาวรที่เข้ารหัสไม่ได้รับอนุญาต"
+ Detected encrypted archive: "ตรวจพบไฟล์เก็บถาวรหรือคอนเทนเนอร์ที่เข้ารหัส ไม่อนุญาตให้ใช้ไฟล์เก็บถาวรหรือคอนเทนเนอร์ที่เข้ารหัส"
  Detected potentially dangerous file tampering: "การปลอมแปลงไฟล์ที่อาจเป็นอันตรายตรวจพบแล้ว"
  Error: "ข้อผิดพลาด"
  Failed (missing required extensions): "ล้มเหลว (ส่วนขยายที่จำเป็นหายไป)!"

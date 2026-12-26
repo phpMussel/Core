@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Bangla language data (last modified: 2026.12.16).
+# This file: Bangla language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "%s সনাক্ত হয়েছে"
  Detected control characters: "নিয়ন্ত্রণ অক্ষর সনাক্ত হয়েছে"
  Detected corrupted PE: "দুর্নীতিগ্রস্ত PE সনাক্ত হয়েছে"
- Detected encrypted archive: "এনক্রিপ্ট আর্কাইভ সনাক্ত হয়েছে; এনক্রিপ্ট আর্কাইভ অনুমতি নেই"
+ Detected encrypted archive: "এনক্রিপ্ট করা আর্কাইভ বা কন্টেইনার শনাক্ত হয়েছে; এনক্রিপ্ট করা আর্কাইভ ও কন্টেইনার অনুমোদিত নয়"
  Detected potentially dangerous file tampering: "সম্ভাব্য বিপজ্জনক ফাইল টিমপারিং সনাক্ত হয়েছে"
  Error: "ত্রুটি"
  Failed (missing required extensions): "ব্যর্থ (অনুপস্থিত প্রয়োজনীয় এক্সটেনশনগুলি)!"

@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: German language data (last modified: 2026.12.16).
+# This file: German language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -55,7 +55,7 @@ response:
  Detected %s: "Entdeckt %s"
  Detected control characters: "Steuerzeichen erkannt"
  Detected corrupted PE: "Beschädigte PE entdeckt"
- Detected encrypted archive: "Verschlüsseltes Archiv entdeckt; Verschlüsselte Archive sind nicht erlaubt"
+ Detected encrypted archive: "Verschlüsseltes Archiv oder verschlüsselter Container erkannt; verschlüsselte Archive und Container sind nicht erlaubt"
  Detected potentially dangerous file tampering: "Potentiell gefährliche Datei-Manipulation erkannt"
  Error: "Fehler"
  Failed (missing required extensions): "Gescheitert (fehlende benötigte Erweiterungen)!"

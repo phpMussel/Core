@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Tamil language data (last modified: 2026.12.16).
+# This file: Tamil language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -59,7 +59,7 @@ response:
  Detected %s: "%s கண்டறியப்பட்டது"
  Detected control characters: "கட்டுப்பாட்டு பைட்டுகள் கண்டறியப்பட்டது"
  Detected corrupted PE: "சிதைந்த PE கண்டறியப்பட்டது"
- Detected encrypted archive: "மறைகுறியாக்கப்பட்ட காப்பகம் கண்டறியப்பட்டது; மறைகுறியாக்கப்பட்ட காப்பகங்கள் அனுமதிக்கப்படவில்லை"
+ Detected encrypted archive: "மறைகுறியாக்கப்பட்ட காப்பகம் அல்லது கொள்கலன் கண்டறியப்பட்டது; மறைகுறியாக்கப்பட்ட காப்பகங்களும் கொள்கலன்களும் அனுமதிக்கப்படவில்லை"
  Detected potentially dangerous file tampering: "ஆபத்தான கோப்பு சேதமடைதல் கண்டறியப்பட்டது"
  Error: "பிழை"
  Failed (missing required extensions): "தோல்வி (தேவையான நீட்டிப்புகளைக் காணவில்லை)!"

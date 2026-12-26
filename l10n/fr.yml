@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: French language data (last modified: 2026.12.16).
+# This file: French language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -64,7 +64,7 @@ response:
  Detected %s: "Détecté %s"
  Detected control characters: "Caractères de contrôle ont été détectés"
  Detected corrupted PE: "PE corrompu détecté"
- Detected encrypted archive: "Archive cryptée détectée\_; Archives cryptées interdites"
+ Detected encrypted archive: "Archive ou conteneur chiffré détecté\_; les archives et conteneurs chiffrés ne sont pas autorisés"
  Detected potentially dangerous file tampering: "Altération de fichier potentiellement dangereuse détectée"
  Error: "Erreur"
  Failed (missing required extensions): "Échec (extensions requises manquantes)\_!"

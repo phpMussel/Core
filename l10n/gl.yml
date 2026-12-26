@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Galician language data (last modified: 2026.12.16).
+# This file: Galician language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -55,7 +55,7 @@ response:
  Detected %s: "%s detectado"
  Detected control characters: "Caracteres de control detectados"
  Detected corrupted PE: "Detectouse un PE corrupto"
- Detected encrypted archive: "Detectouse un arquivo cifrado; Non se permiten arquivos cifrados"
+ Detected encrypted archive: "Detectouse un arquivo ou contedor cifrado; non se permiten arquivos nin contedores cifrados"
  Detected potentially dangerous file tampering: "Detectouse unha manipulación de ficheiros potencialmente perigosa"
  Error: "Erro"
  Failed (missing required extensions): "Fallo (faltan as extensións necesarias)!"

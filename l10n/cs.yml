@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Czech language data (last modified: 2026.12.16).
+# This file: Czech language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -60,7 +60,7 @@ response:
  Detected %s: "Zjištěno %s"
  Detected control characters: "Zjištěno řídicí znaky"
  Detected corrupted PE: "Zjištěno poškozené PE"
- Detected encrypted archive: "Zjištěn šifrovaný archiv; Šifrované archivy nejsou povoleny"
+ Detected encrypted archive: "Zjištěn šifrovaný archiv nebo kontejner; šifrované archivy a kontejnery nejsou povoleny"
  Detected potentially dangerous file tampering: "Zjištěna potenciálně nebezpečná manipulace se soubory"
  Error: "Chyba"
  Failed (missing required extensions): "Selhání (chybí požadovaná rozšíření)!"

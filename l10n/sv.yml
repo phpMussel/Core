@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Swedish language data (last modified: 2026.12.22).
+# This file: Swedish language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "Upptäckt %s"
  Detected control characters: "Upptäckt kontrolltecken"
  Detected corrupted PE: "Upptäckt skadad PE"
- Detected encrypted archive: "Upptäckt krypterat arkiv; Krypterade arkiv är inte tillåtna"
+ Detected encrypted archive: "Krypterat arkiv eller behållare upptäckt; krypterade arkiv och behållare är inte tillåtna"
  Detected potentially dangerous file tampering: "Upptäckt potentiellt farligt fil manipulering"
  Error: "Fel"
  Failed (missing required extensions): "Misslyckades (saknas obligatoriska tillägg)!"

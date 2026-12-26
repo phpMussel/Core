@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Polish language data (last modified: 2026.12.16).
+# This file: Polish language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -60,7 +60,7 @@ response:
  Detected %s: "Wykryto %s"
  Detected control characters: "Wykryte znaki kontrolne"
  Detected corrupted PE: "Wykryto uszkodzony PE"
- Detected encrypted archive: "Wykryto zaszyfrowane archiwum; Zaszyfrowane archiwa są niedozwolone"
+ Detected encrypted archive: "Wykryto zaszyfrowane archiwum lub kontener; zaszyfrowane archiwa i kontenery są niedozwolone"
  Detected potentially dangerous file tampering: "Wykryto potencjalnie niebezpieczne manipulowanie plików"
  Error: "Błąd"
  Failed (missing required extensions): "Błąd (brak wymaganych rozszerzeń)!"

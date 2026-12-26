@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Punjabi language data (last modified: 2026.12.16).
+# This file: Punjabi language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -112,8 +112,8 @@ response:
   pa-IN: "ਖਰਾਬ PE ਦਾ ਪਤਾ ਲਗਾਇਆ ਗਿਆ"
   [pa-160, pa-Arab, pa-PK]: "خراب PE دا پتہ چلیا"
  Detected encrypted archive:
-  pa-IN: "ਇਨਕ੍ਰਿਪਟਡ ਪੁਰਾਲੇਖ ਖੋਜਿਆ ਗਿਆ; ਇਨਕ੍ਰਿਪਟਡ ਪੁਰਾਲੇਖਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ"
-  [pa-160, pa-Arab, pa-PK]: "خفیہ کردہ آرکائیو دا پتہ چلیا؛ خفیہ کردہ آرکائیوز دی اجازت نئیں اے"
+  pa-IN: "ਇਨਕ੍ਰਿਪਟਡ ਆਰਕਾਈਵ ਜਾਂ ਕੰਟੇਨਰ ਖੋਜਿਆ ਗਿਆ; ਇਨਕ੍ਰਿਪਟਡ ਆਰਕਾਈਵ ਅਤੇ ਕੰਟੇਨਰਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ"
+  [pa-160, pa-Arab, pa-PK]: "خفیہ کردہ آرکائیو یا کنٹینر دا پتہ لایا گیا؛ خفیہ کردہ آرکائیوز تے کنٹینرز دی اجازت نئیں"
  Detected potentially dangerous file tampering:
   pa-IN: "ਸੰਭਾਵੀ ਤੌਰ 'ਤੇ ਖਤਰਨਾਕ ਫਾਈਲ ਟੈਂਪਰਿੰਗ ਦਾ ਪਤਾ ਲਗਾਇਆ ਗਿਆ"
   [pa-160, pa-Arab, pa-PK]: "ممکنہ طور تے بدنیتی آلی فائل چھیڑ چھاڑ دا پتہ چلیا"

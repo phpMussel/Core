@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Spanish language data (last modified: 2026.12.16).
+# This file: Spanish language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -55,7 +55,7 @@ response:
  Detected %s: "Detectado %s"
  Detected control characters: "Caracteres control detectados"
  Detected corrupted PE: "PE corrompido detectado"
- Detected encrypted archive: "Archivo encriptado detectado; No se permiten archivos encriptados"
+ Detected encrypted archive: "Se ha detectado un archivo o contenedor cifrado; no se permiten archivos ni contenedores cifrados"
  Detected potentially dangerous file tampering: "Detectado potencialmente peligrosa archivo manipulación"
  Error: "Error"
  Failed (missing required extensions): "¡Fracasado (desaparecido requeridos extensiones)!"

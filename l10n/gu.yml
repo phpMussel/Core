@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Gujarati language data (last modified: 2026.12.16).
+# This file: Gujarati language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "%s મળ્યો"
  Detected control characters: "નિયંત્રણ અક્ષરો મળ્યો"
  Detected corrupted PE: "દૂષિત PE મળ્યો"
- Detected encrypted archive: "એન્ક્રિપ્ટેડ આર્કાઇવ મળ્યો; એન્ક્રિપ્ટેડ આર્કાઇવ્સની પરવાનગી નથી"
+ Detected encrypted archive: "એન્ક્રિપ્ટેડ આર્કાઇવ અથવા કન્ટેનર મળ્યું; એન્ક્રિપ્ટેડ આર્કાઇવ અને કન્ટેનરને મંજૂરી નથી"
  Detected potentially dangerous file tampering: "સંભવિત ખતરનાક ફાઇલ સાથે ચેડાં થયાનું જણાયું"
  Error: "ભૂલ"
  Failed (missing required extensions): "નિષ્ફળ (જરૂરી એક્સ્ટેંશન ખૂટે છે)!"

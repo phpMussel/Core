@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Hindi language data (last modified: 2026.12.16).
+# This file: Hindi language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -59,7 +59,7 @@ response:
  Detected %s: "%s का पता चला"
  Detected control characters: "पता चला नियंत्रण अक्षर"
  Detected corrupted PE: "भ्रष्ट PE का पता चला"
- Detected encrypted archive: "पता चला एन्क्रिप्टेड संग्रह; एन्क्रिप्ट किए गए अभिलेखागार की अनुमति नहीं है"
+ Detected encrypted archive: "एन्क्रिप्टेड आर्काइव या कंटेनर का पता चला है; एन्क्रिप्टेड आर्काइव और कंटेनर की अनुमति नहीं है"
  Detected potentially dangerous file tampering: "संभावित खतरनाक फाइल छेड़छाड़ की गई"
  Error: "त्रुटि"
  Failed (missing required extensions): "अनुत्तीर्ण होना (आवश्यक एक्सटेंशन लापता)!"

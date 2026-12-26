@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Croatian language data (last modified: 2026.12.16).
+# This file: Croatian language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -60,7 +60,7 @@ response:
  Detected %s: "Otkriven %s"
  Detected control characters: "Otkriveni kontrolni znakovi"
  Detected corrupted PE: "Otkriven je oštećen PE"
- Detected encrypted archive: "Otkrivena je šifrirana arhiva; Šifrirane arhive nisu dopuštene"
+ Detected encrypted archive: "Otkrivena šifrirana arhiva ili spremnik; šifrirane arhive i spremnici nisu dopušteni"
  Detected potentially dangerous file tampering: "Otkriveno je potencijalno opasno petljanje datoteke"
  Error: "Greška"
  Failed (missing required extensions): "Nije uspjelo (nedostaju potrebne ekstenzije)!"

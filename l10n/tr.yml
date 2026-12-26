@@ -7,7 +7,7 @@
 # License: GNU/GPLv2
 # @see LICENSE.txt
 #
-# This file: Turkish language data (last modified: 2026.12.16).
+# This file: Turkish language data (last modified: 2026.12.26).
 #
 # Regarding translations: My native language is English. Because this is a free
 # and open-source hobby project which generates zero income, and translatable
@@ -57,7 +57,7 @@ response:
  Detected %s: "%s algılandı"
  Detected control characters: "Algılanan kontrol karakterleri"
  Detected corrupted PE: "Bozuk PE saptandı"
- Detected encrypted archive: "Algılanan şifreli arşiv; Şifrelenmiş arşivlere izin verilmiyor"
+ Detected encrypted archive: "Şifreli arşiv veya kapsayıcı tespit edildi; şifreli arşiv ve kapsayıcılara izin verilmemektedir"
  Detected potentially dangerous file tampering: "Potansiyel olarak tehlikeli dosyaların değiştirilmesi algılandı"
  Error: "Hata"
  Failed (missing required extensions): "Başarısız oldu (gerekli uzantıları eksik)!"
